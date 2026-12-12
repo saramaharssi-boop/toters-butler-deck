@@ -751,6 +751,7 @@ function fit(){const m=48,aw=innerWidth-(document.body.classList.contains('fs')?
 addEventListener('resize',fit);fit();
 addEventListener('keydown',e=>{if(['ArrowRight','PageDown',' '].includes(e.key)){e.preventDefault();go(i+1)}if(['ArrowLeft','PageUp'].includes(e.key))go(i-1)});
 (function(){let acc=0,lock=0,t;addEventListener('wheel',e=>{if(e.target.closest&&e.target.closest('#fs,#mpan'))return;if(e.ctrlKey)return;e.preventDefault();const now=Date.now();if(now<lock){return}const d=Math.abs(e.deltaY)>=Math.abs(e.deltaX)?e.deltaY:e.deltaX;acc+=d;clearTimeout(t);t=setTimeout(()=>acc=0,180);if(Math.abs(acc)>=40){go(i+(acc>0?1:-1));acc=0;lock=now+750}},{passive:false})})();
+addEventListener('message',e=>{const k=e.data&&e.data.deckKey;if(!k||!['ArrowLeft','ArrowRight','PageUp','PageDown','Escape'].includes(k))return;dispatchEvent(new KeyboardEvent('keydown',{key:k,bubbles:true,cancelable:true}))});
 document.getElementById('deck').addEventListener('click',e=>{if(e.target.closest('a,button,.tyfr,.tpg'))return;go(e.clientX>innerWidth/2?i+1:i-1)});
 go((parseInt(location.hash.slice(1))||1)-1);
 </script>

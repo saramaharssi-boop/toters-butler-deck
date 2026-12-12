@@ -2119,5 +2119,5 @@ if(q.get('y'))setTimeout(()=>{const s=$('ap').classList.contains('on')?$('ap').q
 
 </script>
 <script>(()=>{const f=document.querySelector('.foot'),b=document.getElementById('body');if(!f||!b)return;const set=()=>b.style.setProperty('--fh',f.offsetHeight+'px');new ResizeObserver(set).observe(f);set()})()</script>
-</body>
+<script>(function(){if(window.self===window.top)return;var K=['ArrowLeft','ArrowRight','PageUp','PageDown','Escape'];addEventListener('keydown',function(e){if(K.indexOf(e.key)<0||e.metaKey||e.ctrlKey||e.altKey)return;var t=e.target,tg=(t&&t.tagName)||'';if(/INPUT|TEXTAREA|SELECT/.test(tg)||(t&&t.isContentEditable))return;e.preventDefault();try{parent.postMessage({deckKey:e.key},'*')}catch(_){}},true)})();</script></body>
 </html>
