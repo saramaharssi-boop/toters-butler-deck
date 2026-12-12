@@ -133,28 +133,15 @@ const ASK='I need an iPhone 15 charger from a store near ABC Achrafieh. My budge
 const PLUG='<svg width="34" height="40" viewBox="0 0 34 40"><rect x="4" y="10" width="26" height="26" rx="6" fill="#f4f4f4" stroke="#cfd6d4"/><rect x="11" y="2" width="3" height="9" rx="1" fill="#b9c1bf"/><rect x="20" y="2" width="3" height="9" rx="1" fill="#b9c1bf"/><rect x="13" y="24" width="8" height="3" rx="1.5" fill="#9aa4a1"/></svg>';
 const SVC={buy:{n:'Buy something',ic:'🛍️',d:'We buy it for you'},deliver:{n:'Deliver your stuff',ic:'📦',d:'You already have it'}};
 const PL={makan:['🏠','Makan','Nasr Building, Talaat Al-Andalusi St.'],work:['💼','Work','Beirut Digital District, Bldg 1062'],lara:['🏠','Lara’s place','Ras Al Nabeh, Omar Ben Abdel Aziz St.']};
-const SC={
- charger:{svc:'buy',msg:ASK,why:'You want something bought',tags:['iPhone 15 charger','Near ABC Achrafieh','Up to $25'],
-   q:'Do you need the <b>USB-C cable</b>, the <b>power adapter</b>, or both?',opts:[['cable','Cable','Just the cable.'],['adapter','Adapter','Just the adapter.'],['both','Both','Both.']],
-   placeQ:'Where should I bring it?',places:['makan','work'],
-   items:{adapter:['1 × Apple 20W USB-C power adapter'],cable:['1 × Apple USB-C charge cable, 1 m'],both:['1 × Apple 20W USB-C power adapter','1 × Apple USB-C charge cable, 1 m']},
-   store:['ABC Achrafieh','Or the nearest store that has it'],budget:['Up to $25','About LBP 2,240,000 for the items']},
- panadol:{svc:'buy',msg:'Pick up Panadol from the pharmacy.',why:'You want something bought',tags:['Panadol','From a pharmacy'],
-   q:'Which one, and how many boxes?',opts:[['extra1','Extra · 1 box','Panadol Extra, 1 box.'],['extra2','Extra · 2 boxes','Panadol Extra, 2 boxes.'],['reg1','Regular · 1 box','Regular Panadol, 1 box.']],
-   placeQ:'Where should I bring it?',places:['makan','work'],
-   items:{extra1:['1 × Panadol Extra'],extra2:['2 × Panadol Extra'],reg1:['1 × Panadol, regular']},
-   store:['Mazen Pharmacy','Or the nearest open pharmacy'],budget:['Set on the next screen','You’ll see the estimate before paying']},
- keys:{svc:'deliver',msg:'Send my keys to Lara’s place.',why:'You already have the item',tags:['House keys','To Lara’s place'],
-   q:'Where should the driver <b>pick them up</b>?',pick:true,opts:[['makan','Makan','From Makan.'],['work','Work','From Work.']],
-   items:{}}
-};
-const st={sc:null,busy:false,wait:null,R:null,pay:'visa'};
+const st={busy:false,stage:'idle',chosen:null,R:null,pay:'visa',wait:null};
 const AV='<span class="av drv"></span>';
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const fmt=n=>'LBP '+Math.round(n).toLocaleString('en-US');
 const r5=n=>Math.round(n/5000)*5000;
+const USD=89500;
 const hsum=t=>t.split('').reduce((a,c)=>a+c.charCodeAt(0),0);
 const PAY={visa:'Visa •••• 2202',mc:'Mastercard •••• 8841',apple:'Apple Pay',cash:'Cash on delivery'};
+PL.here=['📍','Current location','Achrafieh, Sassine Square'];
 const STORE={abca:['ABC Achrafieh','Achrafieh, Alfred Naccache Ave.'],any:['Nearest store','Your Butler picks the closest one that has it'],mazen:['Mazen Pharmacy','Hamra, Bliss St.'],anyph:['Nearest open pharmacy','Your Butler picks the closest one']};
 function add(html,cls){const d=document.createElement('div');d.className=(cls||'')+' in';d.innerHTML=html;chat.appendChild(d);chat.scrollTop=chat.scrollHeight;return d}
 function me(t,photo){return add(`<div class="b">${photo?`<div class="ph"><i>${PLUG}</i><span>Photo</span></div>`:''}${esc(t)}</div>`,'row me')}
@@ -162,109 +149,173 @@ function bot(html){return add(`${AV}<div class="b">${html}</div>`,'row bot')}
 function think(ms){st.busy=true;const t=add(`${AV}<div class="b typing"><i></i><i></i><i></i></div>`,'row bot');return new Promise(r=>setTimeout(()=>{t.remove();st.busy=false;r()},CAP?0:ms))}
 function clearChips(){chat.querySelectorAll('.chips,.sugg,.places,.manual,.perm').forEach(x=>x.remove())}
 function svcPill(k){const v=SVC[k];return `<span class="svp ${k}">${v.ic} ${v.n}</span>`}
-function chips(list){add(list.map(o=>`<button class="chip" data-a="${o[0]}" data-v="${o[1]}">${o[2]}</button>`).join(''),'chips')}
-function placeBtns(act,ids,extra){add(ids.map(p=>`<button class="place" data-a="${act}" data-v="${p}"><span class="pi">${PL[p][0]}</span><span><b>${PL[p][1]}</b><small>${PL[p][2]}</small></span></button>`).join('')
-  +`<button class="place" data-a="${act}" data-v="here"><span class="pi">📍</span><span><b>Use my current location</b><small>Achrafieh, Sassine Square</small></span></button><button class="place alt" data-a="typeaddr" data-v="${act}">Type an address</button>`,'places');add(`🔒 From your saved places`,'perm')}
-PL.here=['📍','Current location','Achrafieh, Sassine Square'];
+function chips(list){add(list.map(o=>`<button class="chip" data-a="${o[0]}" data-v="${esc(o[1])}">${o[2]}</button>`).join(''),'chips')}
+function placeBtns(skip){add(['makan','work','lara'].filter(x=>x!==skip).map(p=>`<button class="place" data-a="loc" data-v="${p}"><span class="pi">${PL[p][0]}</span><span><b>${PL[p][1]}</b><small>${PL[p][2]}</small></span></button>`).join('')
+  +`<button class="place" data-a="loc" data-v="here"><span class="pi">📍</span><span><b>Use my current location</b><small>${PL.here[2]}</small></span></button><button class="place alt" data-a="typeaddr">Type an address</button>`,'places');add(`🔒 From your saved places`,'perm')}
+const listTxt=a=>a.length<2?(a[0]||''):a.slice(0,-1).join(', ')+' and '+a[a.length-1];
+
+/* ---------- understanding (rule-based stand-in for the AI model) ---------- */
+const STOP=new Set('i im i\'m want wanna need needs would like i\'d id you u ya to ti too can could please pls plz get bring send deliver take pick pickup up buy order grab fetch also and add plus another more one me my the a an some our just hi hey hello ok okay so go help it of for this that these those also,'.split(' '));
+const NUM={one:1,two:2,three:3,four:4,five:5,six:6};
+function cleanItem(w){
+  let a=w.trim().replace(/[.!?]+$/,'').split(/\s+/).filter(Boolean);let q=1;
+  while(a.length&&STOP.has(a[0].toLowerCase())&&!(NUM[a[0].toLowerCase()]))a.shift();
+  if(a.length&&(/^\d+$/.test(a[0])||NUM[a[0].toLowerCase()])&&a.length>1){q=+a[0]||NUM[a[0].toLowerCase()];a.shift();if(a[0]&&/^x$|^×$/.test(a[0]))a.shift()}
+  while(a.length&&/^(my|the|a|an|some|x|×|of)$/i.test(a[0]))a.shift();
+  let n=a.join(' ').trim();if(!n||n.length<2)return null;n=n.charAt(0).toUpperCase()+n.slice(1);n=n.replace(/^iphone/i,'iPhone').replace(/\busb-c\b/i,'USB-C');return {name:n,qty:q};
+}
+function parse(t){
+  const low=' '+t.toLowerCase().replace(/[’']/g,"'")+' ';
+  const out={items:[],svc:null,drop:null,pickup:null,store:null,budget:null};
+  if(/\b(buy|purchase|order|shop|from (a|the) (store|shop|pharmacy|supermarket)|pharmacy|\$\s?\d|budget)\b/.test(low))out.svc='buy';
+  if(/\b(my|our|his|her)\b/.test(low)&&/\b(send|bring|get|take|deliver|pick up|pickup|fetch|drop)\b/.test(low)&&!/\bbuy\b/.test(low))out.svc='deliver';
+  if(/\b(send|deliver)\b/.test(low)&&!/\bbuy\b/.test(low))out.svc='deliver';
+  const place=s=>/\b(home|makan|house)\b/.test(s)?'makan':/\b(work|office)\b/.test(s)?'work':/\blara/.test(s)?'lara':/\b(here|my location|current location)\b/.test(s)?'here':null;
+  const mTo=low.match(/\bto (?!you\b|me\b|get\b|buy\b|bring\b|send\b|pick\b)(.+?)(?= from | by | before |[.,!?]|$)/);if(mTo)out.drop=place(mTo[1]);
+  if(/\b(get|bring) me\b/.test(low)&&!out.drop)out.drop=null;
+  const mFr=low.match(/\b(?:from|at) (.+?)(?= to | by | before |[.,!?]| my budget| budget|$)/);
+  if(mFr){const p=place(mFr[1]);if(p)out.pickup=p;else if(/abc achrafieh/.test(mFr[1]))out.store='abca';else if(/pharmacy/.test(mFr[1]))out.store=/mazen/.test(mFr[1])?'mazen':'anyph'}
+  if(/near abc achrafieh/.test(low))out.store='abca';
+  const mb=low.match(/\$\s?(\d+)|(\d+)\s?(?:\$|dollars?|usd)/);if(mb){const v=+(mb[1]||mb[2]);out.budget={v:r5(v*USD),l:'Up to $'+v}}
+  // item text: before location / budget clauses
+  let body=low.replace(/\b(my budget|budget)\b.*$/,' ').replace(/\b(from|near|to(?! you| me| get| buy| bring| send| pick)|at|before|by|under|within)\b\s.*$/,' ');
+  body=body.replace(/\b(i want|i need|i'd like|i would like)\b\s*(you)?\s*(to|ti|too)?\s*/g,' ');
+  const parts=body.split(/,|\band\b|&|\+|\bplus\b|\balso\b|\bwith\b/).map(cleanItem).filter(Boolean);
+  out.items=parts.filter(p=>!/^(yes|no|ok|okay|that'?s it|nothing|done|thanks?)$/i.test(p.name));
+  return out;
+}
+const AFF=/^\s*(yes|yeah|yep|yup|ya|ok|okay|k|sure|correct|right|confirm(ed)?|done|no|nope|nah|nothing( else)?|that'?s (it|all)|thats (it|all)|that is (it|all)|only (this|that|these|those|it)|just (this|that|these|those)|all good|good|perfect|go ahead|fine|that'?s fine)\b/i;
+function isAff(t){if(!AFF.test(t))return false;const rest=t.replace(AFF,'').replace(/^[\s,.!]+/,'');return !rest||!parse(rest).items.length}
+function placeOf(t){const s=t.toLowerCase();return /\b(home|makan|house)\b/.test(s)?'makan':/\b(work|office)\b/.test(s)?'work':/\blara/.test(s)?'lara':/\b(here|current|my location)\b/.test(s)?'here':null}
+
+/* ---------- conversation ---------- */
 function intro(){
-  chat.innerHTML='';st.chosen=null;
+  chat.innerHTML='';st.chosen=null;st.stage='idle';st.R=null;
   add(`<div class="art drv"></div><h2>What do you <em>need?</em></h2><p>Tell me in your own words, by voice or with a photo. I’ll take care of the details.</p>`,'hi');
   add(`<button class="pick" data-a="svc" data-v="buy"><span class="pk">🛍️</span><span><b>Buy something</b><small>We buy it for you and bring it over</small></span><span class="go"><img src="toters-ref/bh2/arrow.svg" alt=""></span></button><button class="pick" data-a="svc" data-v="deliver"><span class="pk">📦</span><span><b>Deliver your stuff</b><small>You already have it, we send it</small></span><span class="go"><img src="toters-ref/bh2/arrow.svg" alt=""></span></button>`,'sugg picks');
   add(`Or just type below. Prefer the usual way? <a href="deliver-flow.html" data-m>Deliver</a> · <a href="buy-flow.html" data-m>Buy</a>`,'manual');
 }
-const EX={buy:[['charger','🔌','iPhone 15 charger near ABC Achrafieh, $25 budget'],['panadol','💊','Pick up Panadol from the pharmacy']],deliver:[['keys','🔑','Send my keys to Lara’s place']]};
-async function choose(v){clearChips();st.chosen=v;me(SVC[v].n+'.');await think(800);
-  bot(v==='buy'?'What should I buy? Say it your way, or try one of these:':'What are you sending, and where? Say it your way, or try this:');
-  add(`<span class="sk">Try saying</span>`+EX[v].map(e=>`<button class="chip" data-a="go" data-v="${e[0]}"><i>${e[1]}</i><span>${e[2]}</span></button>`).join(''),'sugg');
+const EX={buy:[['🔌','iPhone 15 charger from a store near ABC Achrafieh, $25 budget'],['💊','Panadol Extra from the pharmacy']],deliver:[['💻','Bring my laptop from Work'],['🔑','Send my keys to Lara’s place']]};
+async function choose(v){clearChips();st.chosen=v;me(SVC[v].n+'.');await think(800);st.stage='idle';
+  bot(v==='buy'?'What should I buy? Say it your way, with the place too if you like.':'What are you sending, and where? Say it your way.');
+  add(`<span class="sk">For example</span>`+EX[v].map(e=>`<button class="chip" data-a="say" data-v="${esc(e[1])}"><i>${e[0]}</i><span>${e[1]}</span></button>`).join(''),'sugg');
 }
-function newReq(k){
-  if(k==='keys')return {svc:'deliver',item:'House keys',cat:'Personal item',pickup:'makan',drop:'lara',when:'Now'};
-  if(k==='panadol')return {svc:'buy',opt:'extra1',store:'mazen',drop:'makan',budget:500000,budgetL:'Up to LBP 500,000'};
-  return {svc:'buy',opt:null,store:'abca',drop:'makan',budget:2240000,budgetL:'Up to $25'};
+function newR(svc){return {svc,items:[],drop:null,pickup:null,store:null,budget:null,when:'Now'}}
+async function hear(t,photo){
+  if(st.busy)return;clearChips();me(t,photo);
+  if(st.wait==='addr'){st.wait=null;PL.custom=['📍',t.split(',')[0],t.split(',').slice(1).join(',').trim()||'Typed address'];return setLoc('custom')}
+  if(st.wait==='items'){st.wait=null;const p=parse(t);if(p.items.length){st.R.items=p.items;await think(700);return card('Updated. Here’s your request.')}}
+  if(st.wait==='more'){st.wait=null}
+  if(st.wait==='budget'){st.wait=null;const p=parse(t.match(/\d/)&&!/\$|lbp|ll/i.test(t)?'$'+t.match(/\d+/)[0]:t);if(p.budget){st.R.budget=p.budget;return next()}}
+  if(st.stage==='loc'){const p=placeOf(t);if(p)return setLoc(p);if(t.length>6){PL.custom=['📍',t.split(',')[0],t.split(',').slice(1).join(',').trim()||'Typed address'];return setLoc('custom')}}
+  const p=parse(t);
+  if(st.stage==='items'){
+    if(isAff(t)){st.stage='loc';return next()}
+    if(p.items.length){st.R.items.push(...p.items);mergeLoc(p);await think(800);return askMore(`OK, I’ll ${verb()} ${esc(listTxt(names()))}. Is that it?`)}
+  }
+  if(st.stage==='idle'||st.stage==='items'||st.stage==='done'){
+    if(!p.items.length){await think(800);bot('What would you like me to buy or deliver? Tell me the item, and the place if you know it.');return}
+    const svc=p.svc||st.chosen;
+    st.R=newR(svc||null);st.R.items=p.items;mergeLoc(p);st.stage='items';
+    if(!svc){await think(900);bot(`Got it: ${esc(listTxt(names()))}. Do you already have it, or should we buy it?`);chips([['svcq','deliver','I have it · Deliver'],['svcq','buy','Buy it for me']]);return}
+    await think(1200);return firstReply(photo);
+  }
 }
-async function start(k,text,photo){
-  const c=SC[k];st.sc=k;st.R=newReq(k);clearChips();me(text||c.msg,photo);await think(1300);
-  if(st.chosen===c.svc)bot(`${photo?'That looks like a 20W USB-C power adapter. ':''}Got it.<div class="tags">${c.tags.map(t=>`<span>${t}</span>`).join('')}</div>`);
-  else bot(`${photo?'That looks like a 20W USB-C power adapter. ':''}This is a <b>${SVC[c.svc].n}</b> request. ${c.svc==='deliver'?'You already have the item, so a driver picks it up and drops it off.':'You want it bought, so your Butler shops for it.'}
-    <div class="det">${svcPill(c.svc)}<a class="sw" href="${c.svc==='buy'?'deliver-flow.html':'buy-flow.html'}">Not right? Switch</a></div><div class="tags">${c.tags.map(t=>`<span>${t}</span>`).join('')}</div>`);
-  if(k==='charger'){await think(900);bot(c.q);chips(c.opts.map(o=>['opt',o[0],o[1]]));return}
-  await think(900);card(true);
+function mergeLoc(p){const R=st.R;['drop','pickup','store','budget'].forEach(k=>{if(p[k])R[k]=p[k]})}
+const names=()=>st.R.items.map(i=>(i.qty>1?i.qty+' × ':'')+(st.R.svc==='deliver'&&!/^(your|my)\b/i.test(i.name)?'your ':'')+i.name.toLowerCase()).map(x=>x.replace(/^your your/,'your'));
+const verb=()=>st.R.svc==='deliver'?'pick up':'buy';
+async function firstReply(photo){const R=st.R;
+  const amb=R.svc==='buy'&&R.items.some(i=>/charger/i.test(i.name)&&!/cable|adapter/i.test(i.name));
+  bot(`${photo?'That looks like a 20W USB-C power adapter. ':''}${st.chosen===R.svc?'Got it.':`This is a <b>${SVC[R.svc].n}</b> request.`} I’ll ${verb()} ${esc(listTxt(names()))}.<div class="det">${svcPill(R.svc)}<button class="sw" data-a="switch">Not right? Switch</button></div>`);
+  if(amb){await think(800);bot('Do you need the <b>USB-C cable</b>, the <b>power adapter</b>, or both?');chips([['amb','cable','Cable'],['amb','adapter','Adapter'],['amb','both','Both']]);return}
+  await think(700);askMore('Is that the only item, or is there anything else?');
 }
-async function onOpt(v){const c=SC[st.sc];st.R.opt=v;clearChips();me(c.opts.find(o=>o[0]===v)[2]);await think(1100);card(true)}
-function itemsOf(){const R=st.R,c=SC[st.sc];return R.svc==='deliver'?[R.item]:c.items[R.opt]}
-function fee(){const R=st.R;if(R.svc==='deliver'){const k=Math.round((2.2+(hsum(R.pickup+R.drop)%55)/10)*10)/10;return r5(90000+k*14000)}
-  const k=Math.round((2.6+(hsum((R.store==='any'?'any':R.store)+R.drop)%55)/10)*10)/10;return r5(90000+k*14000)}
-function addrTxt(id){const p=PL[id];return [p[1],p[2]]}
+function askMore(q){st.stage='items';bot(q);chips([['done','1','That’s it'],['addmore','1','Add another item']])}
+async function next(){const R=st.R;st.stage='loc';
+  if(R.svc==='deliver'){
+    if(!R.pickup){st.ask='pickup';await think(700);bot(`Where should the driver pick ${R.items.length>1?'them':'it'} up?`);return placeBtns()}
+    if(!R.drop){st.ask='drop';await think(700);bot(`And where should ${R.items.length>1?'they':'it'} go?`);return placeBtns(R.pickup)}
+  }else{
+    if(!R.drop){st.ask='drop';await think(700);bot('Where should I bring it?');return placeBtns()}
+    if(!R.budget){st.ask='budget';st.wait='budget';await think(700);bot('Any budget for the items? I’ll ask you before going over it.');return chips([['bud','25','$25'],['bud','50','$50'],['bud','100','$100']])}
+    if(!R.store)R.store=R.items.some(i=>/panadol|medicine|pill|syrup/i.test(i.name))?'anyph':'any';
+  }
+  st.stage='done';await think(800);card('Here’s your request. Tap Edit to change anything.');
+}
+async function setLoc(id){const R=st.R;R[st.ask||'drop']=id;if(st.edit){st.edit=false;await think(600);return card('Updated. Here’s your request.')}return next()}
+const itemsHtml=()=>st.R.items.map(i=>`${i.qty} × ${esc(i.name)}`).join('<br>');
+function idFor(x){return PL[x]&&x!=='here'&&x!=='custom'?x:'makan'}
+function fee(){const R=st.R;if(R.svc==='deliver'){const k=Math.round((2.2+(hsum(idFor(R.pickup)+idFor(R.drop))%55)/10)*10)/10;return r5(90000+k*14000)}
+  const s=R.store==='abca'||R.store==='mazen'?R.store:'any';const k=Math.round((2.6+(hsum(s+idFor(R.drop))%55)/10)*10)/10;return r5(90000+k*14000)}
 function row(k,v,sub,ed){return `<button class="rr" data-a="edit" data-v="${ed}"><span class="k">${k}</span><span class="v">${v}${sub?`<small>${sub}</small>`:''}</span><span class="e">Edit</span></button>`}
-function card(first){
-  chat.querySelectorAll('.req').forEach(x=>x.classList.add('old'));
-  const R=st.R,c=SC[st.sc];
-  bot(first?`Here’s your request. I used <b>${PL[R.svc==='deliver'?R.pickup:R.drop][1]}</b>, your usual address${R.svc==='deliver'?' for pick-up':''}. Tap Edit to change anything here.`:'Updated. Here’s your request.');
-  let rows;
-  if(R.svc==='deliver'){const p=addrTxt(R.pickup),d=addrTxt(R.drop);rows=row('Item',esc(R.item),R.cat,'item')+row('Pick up',p[0],p[1],'pickup')+row('Deliver to',d[0],d[1],'drop')+row('When',R.when,'Fee '+fmt(fee()),'when')}
-  else{const s=STORE[R.store],d=addrTxt(R.drop);rows=row('Items',itemsOf().join('<br>'),'','opt')+row('Buy from',s[0],s[1],'store')+row('Deliver to',d[0],d[1]+' · Now','drop')+row('Budget',R.budgetL,'About '+fmt(R.budget)+' for the items','budget')}
+function card(msg){chat.querySelectorAll('.req').forEach(x=>x.classList.add('old'));st.stage='done';const R=st.R;bot(msg);
+  const A=id=>PL[id];let rows;
+  if(R.svc==='deliver')rows=row(R.items.length>1?'Items':'Item',itemsHtml(),'','items')+row('Pick up',A(R.pickup)[1],A(R.pickup)[2],'pickup')+row('Deliver to',A(R.drop)[1],A(R.drop)[2],'drop')+row('When',R.when,'Fee '+fmt(fee()),'when');
+  else rows=row('Items',itemsHtml(),'','items')+row('Buy from',STORE[R.store][0],STORE[R.store][1],'store')+row('Deliver to',A(R.drop)[1],A(R.drop)[2]+' · Now','drop')+row('Budget',R.budget.l,'About '+fmt(R.budget.v)+' for the items','budget');
   add(`<div class="rh"><b>Your request</b>${svcPill(R.svc)}</div>${rows}<div class="rf"><button class="cta" data-a="review">${R.svc==='buy'?'Review &amp; authorize':'Review &amp; pay'}</button></div>`,'req');
 }
-const EDQ={
- drop:'Where should I bring it?',pickup:'Where should the driver pick it up?',
- opt:()=>SC[st.sc].q,store:'Which store?',budget:'What’s your budget for the items?',when:'When should we send it?',item:'What are you sending?'};
-async function onEdit(v){if(document.querySelector('.req.old ~ .req')&&false)return;clearChips();
-  const R=st.R;const q=typeof EDQ[v]==='function'?EDQ[v]():EDQ[v];await think(500);bot(q);st.wait=null;
-  if(v==='drop'||v==='pickup')placeBtns(v,['makan','work','lara'].filter(x=>!(R.svc==='deliver'&&x===(v==='drop'?R.pickup:R.drop))));
-  else if(v==='opt')chips(SC[st.sc].opts.map(o=>['opt2',o[0],o[1]]));
-  else if(v==='store')chips(st.sc==='panadol'?[['store','mazen','Mazen Pharmacy'],['store','anyph','Nearest open pharmacy']]:[['store','abca','ABC Achrafieh'],['store','any','Nearest store that has it']]);
-  else if(v==='budget')chips(st.sc==='panadol'?[['bud','300000|Up to LBP 300,000','LBP 300,000'],['bud','500000|Up to LBP 500,000','LBP 500,000'],['bud','800000|Up to LBP 800,000','LBP 800,000']]:[['bud','1790000|Up to $20','$20'],['bud','2240000|Up to $25','$25'],['bud','2685000|Up to $30','$30']]);
-  else if(v==='when')chips([['when','Now','Now'],['when','Today · 6:00–6:30 PM','Later today'],['when','Tomorrow · 9:00–9:30 AM','Tomorrow morning']]);
-  else if(v==='item'){chips([['itm','House keys|Personal item','Keys'],['itm','Signed documents|Documents','Documents']]);st.wait='item'}
+async function onEdit(v){clearChips();const R=st.R;await think(500);st.edit=true;
+  if(v==='drop'||v==='pickup'){st.ask=v;st.stage='loc';bot(v==='drop'?'Where should it go?':'Where should the driver pick it up?');return placeBtns(R.svc==='deliver'?(v==='drop'?R.pickup:R.drop):null)}
+  st.edit=false;
+  if(v==='items'){st.wait='items';return bot('Tell me the full list again, for example “laptop and charger”.')}
+  if(v==='store')return bot('Which store?'),chips(R.items.some(i=>/panadol/i.test(i.name))?[['store','mazen','Mazen Pharmacy'],['store','anyph','Nearest open pharmacy']]:[['store','abca','ABC Achrafieh'],['store','any','Nearest store that has it']]);
+  if(v==='budget'){st.wait='budget';st.edit=true;return bot('What’s your budget for the items?'),chips([['bud','25','$25'],['bud','50','$50'],['bud','100','$100']])}
+  if(v==='when')return bot('When should we send it?'),chips([['when','Now','Now'],['when','Today · 6:00–6:30 PM','Later today'],['when','Tomorrow · 9:00–9:30 AM','Tomorrow morning']]);
 }
-async function done(t){me(t);await think(800);card(false)}
-async function setAddr(field,id,label){clearChips();st.R[field]=id;await done(label||PL[id][1]+'.')}
-function typeAddr(field){clearChips();st.wait='addr:'+field;bot('Type the address, with the building and floor.');inp.focus()}
 async function review(){clearChips();chat.querySelectorAll('.req').forEach(x=>x.classList.add('old'));const R=st.R;await think(700);
-  const f=fee();const pay=PAY[st.pay];
-  bot(R.svc==='buy'?'Last check before your Butler starts.':'Last check before we send a driver.');
-  const lines=R.svc==='buy'?`<div class="al"><span>Items, up to</span><b>${fmt(R.budget)}</b></div><div class="al"><span>Delivery fee</span><b>${fmt(f)}</b></div><div class="al tot"><span>Hold on your card</span><b>${fmt(R.budget+f)}</b></div><p class="ah">Held, not charged. You pay the receipt total plus the fee. If the price is higher, your Butler asks first.</p>`
-    :`<div class="al"><span>${esc(R.item)} · ${PL[R.pickup][1]} → ${PL[R.drop][1]}</span><b></b></div><div class="al tot"><span>Delivery fee</span><b>${fmt(f)}</b></div>`;
+  const f=fee();bot(R.svc==='buy'?'Last check before your Butler starts.':'Last check before we send a driver.');
+  const lines=R.svc==='buy'?`<div class="al"><span>Items, up to</span><b>${fmt(R.budget.v)}</b></div><div class="al"><span>Delivery fee</span><b>${fmt(f)}</b></div><div class="al tot"><span>Hold on your card</span><b>${fmt(R.budget.v+f)}</b></div><p class="ah">Held, not charged. You pay the receipt total plus the fee. If the price is higher, your Butler asks first.</p>`
+    :`<div class="al"><span>${esc(listTxt(R.items.map(i=>i.name)))} · ${PL[R.pickup][1]} → ${PL[R.drop][1]}</span><b></b></div><div class="al tot"><span>Delivery fee</span><b>${fmt(f)}</b></div>`;
   add(`<div class="rh"><b>${R.svc==='buy'?'Authorize request':'Confirm &amp; pay'}</b>${svcPill(R.svc)}</div><div class="ab">${lines}
-    <button class="pm" data-a="paym"><span class="k">Pay with</span><b>${pay}</b><span class="e">Change</span></button></div>
-    <div class="rf"><button class="cta" data-a="auth">${R.svc==='buy'?'Authorize '+fmt(R.budget+f):'Place order · '+fmt(f)}</button><button class="fine lk" data-a="reedit">Edit request</button><p class="fine">By authorizing you agree to the hold. Cancel free until your Butler starts.</p></div>`,'req auth');
+    <button class="pm" data-a="paym"><span class="k">Pay with</span><b>${PAY[st.pay]}</b><span class="e">Change</span></button></div>
+    <div class="rf"><button class="cta" data-a="auth">${R.svc==='buy'?'Authorize '+fmt(R.budget.v+f):'Place order · '+fmt(f)}</button><button class="fine lk" data-a="reedit">Edit request</button><p class="fine">By authorizing you agree to the hold. Cancel free until your Butler starts.</p></div>`,'req auth');
 }
 async function auth(btn){if(st.busy)return;st.busy=true;btn.classList.add('loading');btn.innerHTML='<span class="spin"></span>';
   await new Promise(r=>setTimeout(r,CAP?0:1100));st.busy=false;btn.closest('.req').classList.add('old');clearChips();
   const R=st.R;await think(600);
-  bot(R.svc==='buy'?`✅ <b>Request placed.</b> Order #BT-48213. Your Butler is heading to ${STORE[R.store][0]}. I’ll ask you before any price change.`:`✅ <b>Order placed.</b> A driver is on the way to ${PL[R.pickup][1]}.`);
-  const t=R.svc==='buy'?`buy-flow.html?ai=${st.sc==='charger'?R.opt:'panadol-'+R.opt}&drop=${PL[R.drop]&&R.drop!=='here'?R.drop:'makan'}&track=1`:`deliver-flow.html?ai=keys&pickup=${R.pickup==='work'?'work':'makan'}&track=1`;
+  bot(R.svc==='buy'?`✅ <b>Request placed.</b> Order #BT-48213. Your Butler is heading to ${STORE[R.store][0].toLowerCase().startsWith('nearest')?'the nearest store':STORE[R.store][0]}. I’ll ask you before any price change.`:`✅ <b>Order placed.</b> A driver is on the way to ${PL[R.pickup][1]}.`);
+  const its=encodeURIComponent(R.items.map(i=>i.qty+'~'+i.name).join('|'));
+  const t=R.svc==='buy'?`buy-flow.html?ai=gen&items=${its}&store=${R.store==='anyph'?'any':R.store}&drop=${idFor(R.drop)}&est=${R.budget.v}&track=1`:`deliver-flow.html?ai=gen&items=${its}&pickup=${idFor(R.pickup)}&drop=${idFor(R.drop)}&track=1`;
   add(`<a class="cta trk" href="${t}">Track your order</a>`,'chips');
 }
-async function onOther(t){clearChips();me(t);await think(900);bot(`In this prototype, try one of the examples. Anything you need bought becomes <b>Buy something</b>; anything you already have becomes <b>Deliver your stuff</b>.`);chips([['go','charger','iPhone 15 charger'],['go','keys','Send my keys'],['go','panadol','Panadol']])}
-function voice(){if(st.busy||comp.classList.contains('rec'))return;comp.classList.add('rec');setTimeout(()=>{comp.classList.remove('rec');start('charger')},CAP?0:2200)}
-function photo(){if(st.busy)return;start('charger','This charger, for my iPhone 15. From a store near ABC Achrafieh, budget $25.',true)}
-function send(){const t=inp.value.trim();if(!t||st.busy)return;inp.value='';sync();
-  if(st.wait&&st.wait.startsWith('addr:')){const f=st.wait.slice(5);st.wait=null;PL.custom=['📍',t.split(',')[0],t.split(',').slice(1).join(',').trim()||'Typed address'];st.R[f]='custom';clearChips();return done(t)}
-  if(st.wait==='item'){st.wait=null;st.R.item=t;st.R.cat='Package';clearChips();return done(t)}
-  /(charger|iphone|cable|adapter)/i.test(t)?start('charger',t):/(key|send|deliver|bring .* to|drop)/i.test(t)?start('keys',t):/(panadol|pharmac|medicine)/i.test(t)?start('panadol',t):onOther(t)}
+function voice(){if(st.busy||comp.classList.contains('rec'))return;comp.classList.add('rec');setTimeout(()=>{comp.classList.remove('rec');hear(st.chosen==='deliver'?'Bring my laptop from Work':ASK)},CAP?0:2200)}
+function photo(){if(st.busy)return;st.chosen=st.chosen||'buy';hear('This charger, for my iPhone 15. From a store near ABC Achrafieh, budget $25.',true)}
+function send(){const t=inp.value.trim();if(!t||st.busy)return;inp.value='';sync();hear(t)}
 function sync(){const has=!!inp.value.trim();document.querySelector('[data-a=send]').style.display=has?'flex':'none';document.querySelector('[data-a=voice]').style.display=has?'none':'flex'}
 inp.addEventListener('input',sync);inp.addEventListener('keydown',e=>{if(e.key==='Enter')send()});
-document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||st.busy)return;if(b.closest('.req.old'))return;const a=b.dataset.a,v=b.dataset.v;
-  if(a==='svc')choose(v);else if(a==='go')start(v);else if(a==='opt')onOpt(v);else if(a==='edit')onEdit(v);
-  else if(a==='drop'||a==='pickup')setAddr(a,v);else if(a==='typeaddr')typeAddr(v);
-  else if(a==='opt2'){clearChips();st.R.opt=v;done(SC[st.sc].opts.find(o=>o[0]===v)[2])}
-  else if(a==='store'){clearChips();st.R.store=v;done(STORE[v][0]+'.')}
-  else if(a==='bud'){clearChips();const[p,l]=v.split('|');st.R.budget=+p;st.R.budgetL=l;done(b.textContent+'.')}
-  else if(a==='when'){clearChips();st.R.when=v;done(b.textContent+'.')}
-  else if(a==='itm'){clearChips();st.wait=null;const[i,c]=v.split('|');st.R.item=i;st.R.cat=c;done(b.textContent+'.')}
-  else if(a==='reedit'){clearChips();b.closest('.req').classList.add('old');card(false)}else if(a==='review')review();else if(a==='paym'){clearChips();chips(Object.keys(PAY).map(k=>['setpay',k,PAY[k]]))}
-  else if(a==='setpay'){clearChips();st.pay=v;b.closest('.chips');const pm=[...document.querySelectorAll('.req.auth:not(.old) .pm b')].pop();if(pm)pm.textContent=PAY[v];const ab=[...document.querySelectorAll('.req.auth:not(.old) [data-a=auth]')].pop();if(ab&&st.R.svc==='buy'&&v==='cash'){ab.textContent='Place request · pay at the door'}}
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-a]');if(!b||st.busy)return;if(b.closest('.req.old'))return;const a=b.dataset.a,v=b.dataset.v;const R=st.R;
+  if(a==='svc')choose(v);else if(a==='say')hear(v);
+  else if(a==='svcq'){clearChips();me(b.textContent);R.svc=v;st.chosen=v;await think(800);firstReply()}
+  else if(a==='amb'){clearChips();me(b.textContent+'.');const base=R.items.find(i=>/charger/i.test(i.name));const i=R.items.indexOf(base);const A={name:'Apple 20W USB-C power adapter',qty:1},C={name:'Apple USB-C charge cable, 1 m',qty:1};R.items.splice(i,1,...(v==='both'?[A,C]:v==='cable'?[C]:[A]));await think(800);askMore(`OK, I’ll buy ${esc(listTxt(names()))}. Is that it?`)}
+  else if(a==='done'){clearChips();me('That’s it.');await think(600);next()}
+  else if(a==='addmore'){clearChips();me('Add another item.');st.wait='more';await think(500);bot('What else?');inp.focus()}
+  else if(a==='switch'){R.svc=R.svc==='buy'?'deliver':'buy';st.chosen=R.svc;R.drop=null;R.pickup=null;clearChips();await think(600);bot(`Switched to <b>${SVC[R.svc].n}</b>.`);if(st.stage==='done'||st.stage==='loc')next();else askMore(`I’ll ${verb()} ${esc(listTxt(names()))}. Is that it?`)}
+  else if(a==='loc'){clearChips();me(PL[v][1]+'.');setLoc(v)}
+  else if(a==='typeaddr'){clearChips();st.wait='addr';bot('Type the address, with the building and floor.');inp.focus()}
+  else if(a==='edit')onEdit(v);
+  else if(a==='store'){clearChips();me(STORE[v][0]+'.');R.store=v;await think(600);card('Updated. Here’s your request.')}
+  else if(a==='bud'){clearChips();me('$'+v+'.');st.wait=null;R.budget={v:r5(+v*USD),l:'Up to $'+v};if(st.edit){st.edit=false;await think(600);card('Updated. Here’s your request.')}else next()}
+  else if(a==='when'){clearChips();me(b.textContent+'.');R.when=v;await think(600);card('Updated. Here’s your request.')}
+  else if(a==='reedit'){clearChips();b.closest('.req').classList.add('old');card('Here’s your request. Tap Edit to change anything.')}
+  else if(a==='review')review();else if(a==='paym'){clearChips();chips(Object.keys(PAY).map(k=>['setpay',k,PAY[k]]))}
+  else if(a==='setpay'){clearChips();st.pay=v;const pm=[...document.querySelectorAll('.req.auth:not(.old) .pm b')].pop();if(pm)pm.textContent=PAY[v]}
   else if(a==='auth')auth(b);else if(a==='voice')voice();else if(a==='photo')photo();else if(a==='send')send()});
 const q=new URLSearchParams(location.search),CAP=!!q.get('cap');
 intro();
 (async function demo(sc){if(!sc||sc==='intro')return;
   if(sc==='listen'){comp.classList.add('rec');return}
-  const k=q.get('sc')||'charger';if(sc==='choose'){await choose(SC[k].svc);return}await choose(SC[k].svc);await start(k);if(sc==='clarify'&&k==='charger')return;
-  if(k==='charger')await onOpt('both');
-  if(sc==='edit'){await onEdit('drop');setTimeout(()=>{chat.scrollTop=1e5},400);return}
+  const k=q.get('sc')||'charger';const svc=k==='keys'||k==='laptop'?'deliver':'buy';await choose(svc);if(sc==='choose')return;
+  const C=sel=>{const e=[...document.querySelectorAll(sel)].pop();e&&e.click();return new Promise(r=>setTimeout(r,30))};
+  const say={charger:ASK,keys:'Send my keys to Lara’s place',laptop:'Bring my laptop from Work',panadol:'Panadol Extra from the pharmacy'}[k];
+  await hear(say);if(sc==='clarify')return;
+  if(k==='charger')await C('[data-a=amb][data-v=both]');
+  if(k==='laptop'){await hear('and the charger');if(sc==='more')return}
+  await C('[data-a=done]');if(sc==='loc')return setTimeout(()=>{chat.scrollTop=1e5},300);
+  if(!st.R.drop)await C('[data-a=loc][data-v=makan]');if(st.R.svc==='deliver'&&!st.R.pickup)await C('[data-a=loc][data-v=makan]');
+  if(sc==='edit'){await onEdit('drop');}
   if(sc==='authorize'||sc==='placed'){await review();if(sc==='placed')await auth([...document.querySelectorAll('[data-a=auth]')].pop())}
   setTimeout(()=>{chat.scrollTop=1e5},400);
+
 })(q.get('screen'));
 if(CAP)document.querySelectorAll('.in').forEach(x=>x.classList.remove('in'));
 </script>
