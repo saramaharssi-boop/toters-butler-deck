@@ -96,6 +96,7 @@ a{color:inherit;text-decoration:none}
 .side b{color:#17191C;font-size:15px;display:block;margin-bottom:4px}
 @media (max-width:1100px){.side{display:none}}
 body.cap{padding:0;display:block;min-height:0}body.cap .side{display:none}body.cap .phone{width:390px;height:844px;border:0;border-radius:0;box-shadow:none}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px;width:100%}.two div{background:#fff;border:1px solid var(--line);border-radius:14px;padding:9px 10px;text-align:left}.two b{display:block;font-size:12.5px}.two span{font-size:11px;color:var(--sub)}.sk{font-size:10.5px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;color:#7b8790;padding:2px 2px 0}.sugg .chip span:not(.svp){flex:1}.svp{font-size:10px;font-weight:700;padding:3px 7px;border-radius:20px;white-space:nowrap;flex:0 0 auto}.svp.buy{background:#fff1e7;color:#c9500b}.svp.deliver{background:#e6f6f1;color:#0b6b59}.det{display:flex;align-items:center;gap:8px;margin-top:8px}.det .svp{font-size:11px;padding:4px 9px}.sw{font-size:11px;font-weight:600;color:var(--sub);text-decoration:underline}
 </style>
 </head>
 <body>
@@ -127,7 +128,24 @@ const HOME=EMB?'butler-home.html?nointro&only=ai':'butler-home.html';
 $('back').href=HOME;
 const ASK='I need an iPhone 15 charger from a store near ABC Achrafieh. My budget is $25.';
 const PLUG='<svg width="34" height="40" viewBox="0 0 34 40"><rect x="4" y="10" width="26" height="26" rx="6" fill="#f4f4f4" stroke="#cfd6d4"/><rect x="11" y="2" width="3" height="9" rx="1" fill="#b9c1bf"/><rect x="20" y="2" width="3" height="9" rx="1" fill="#b9c1bf"/><rect x="13" y="24" width="8" height="3" rx="1.5" fill="#9aa4a1"/></svg>';
-const st={need:null,drop:null,busy:false};
+const SVC={buy:{n:'Buy something',ic:'🛍️',d:'We buy it for you'},deliver:{n:'Deliver your stuff',ic:'📦',d:'You already have it'}};
+const PL={makan:['🏠','Makan','Nasr Building, Talaat Al-Andalusi St.'],work:['💼','Work','Beirut Digital District, Bldg 1062'],lara:['🏠','Lara’s place','Ras Al Nabeh, Omar Ben Abdel Aziz St.']};
+const SC={
+ charger:{svc:'buy',msg:ASK,why:'You want something bought',tags:['iPhone 15 charger','Near ABC Achrafieh','Up to $25'],
+   q:'Do you need the <b>USB-C cable</b>, the <b>power adapter</b>, or both?',opts:[['cable','Cable','Just the cable.'],['adapter','Adapter','Just the adapter.'],['both','Both','Both.']],
+   placeQ:'Where should I bring it?',places:['makan','work'],
+   items:{adapter:['1 × Apple 20W USB-C power adapter'],cable:['1 × Apple USB-C charge cable, 1 m'],both:['1 × Apple 20W USB-C power adapter','1 × Apple USB-C charge cable, 1 m']},
+   store:['ABC Achrafieh','Or the nearest store that has it'],budget:['Up to $25','About LBP 2,240,000 for the items']},
+ panadol:{svc:'buy',msg:'Pick up Panadol from the pharmacy.',why:'You want something bought',tags:['Panadol','From a pharmacy'],
+   q:'Which one, and how many boxes?',opts:[['extra1','Extra · 1 box','Panadol Extra, 1 box.'],['extra2','Extra · 2 boxes','Panadol Extra, 2 boxes.'],['reg1','Regular · 1 box','Regular Panadol, 1 box.']],
+   placeQ:'Where should I bring it?',places:['makan','work'],
+   items:{extra1:['1 × Panadol Extra'],extra2:['2 × Panadol Extra'],reg1:['1 × Panadol, regular']},
+   store:['Mazen Pharmacy','Or the nearest open pharmacy'],budget:['Set on the next screen','You’ll see the estimate before paying']},
+ keys:{svc:'deliver',msg:'Send my keys to Lara’s place.',why:'You already have the item',tags:['House keys','To Lara’s place'],
+   q:'Where should the driver <b>pick them up</b>?',pick:true,opts:[['makan','Makan','From Makan.'],['work','Work','From Work.']],
+   items:{}}
+};
+const st={sc:null,opt:null,drop:null,busy:false};
 const AV='<span class="av"><img src="toters-ref/bh2/bag.svg" alt=""></span>';
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 function add(html,cls){const d=document.createElement('div');d.className=(cls||'')+' in';d.innerHTML=html;chat.appendChild(d);chat.scrollTop=chat.scrollHeight;return d}
@@ -135,56 +153,71 @@ function me(t,photo){return add(`<div class="b">${photo?`<div class="ph"><i>${PL
 function bot(html){return add(`${AV}<div class="b">${html}</div>`,'row bot')}
 function think(ms){st.busy=true;const t=add(`${AV}<div class="b typing"><i></i><i></i><i></i></div>`,'row bot');return new Promise(r=>setTimeout(()=>{t.remove();st.busy=false;r()},CAP?0:ms))}
 function clearChips(){chat.querySelectorAll('.chips,.sugg,.places,.manual,.perm').forEach(x=>x.remove())}
+function svcPill(k){const v=SVC[k];return `<span class="svp ${k}">${v.ic} ${v.n}</span>`}
 function intro(){
   chat.innerHTML='';
-  add(`<div class="art"><img src="toters-ref/bh2/bag.svg" alt=""></div><h2>What do you <em>need?</em></h2><p>Tell me in your own words, by voice or with a photo. I’ll take care of the details.</p>`,'hi');
-  add(`<button class="chip" data-a="ask"><i>🔌</i>iPhone 15 charger near ABC Achrafieh, $25 budget</button><button class="chip" data-a="other"><i>🔑</i>Send my keys to Lara’s place</button><button class="chip" data-a="other"><i>💊</i>Pick up Panadol from the pharmacy</button>`,'sugg');
+  add(`<div class="art"><img src="toters-ref/bh2/bag.svg" alt=""></div><h2>What do you <em>need?</em></h2><p>Tell me in your own words, by voice or with a photo. I’ll pick the right service and take care of the details.</p>
+   <div class="two"><div><b>🛍️ Buy something</b><span>We buy it for you</span></div><div><b>📦 Deliver your stuff</b><span>You already have it</span></div></div>`,'hi');
+  add(`<span class="sk">Try saying</span><button class="chip" data-a="go" data-v="charger"><i>🔌</i><span>iPhone 15 charger near ABC Achrafieh, $25 budget</span>${svcPill('buy')}</button><button class="chip" data-a="go" data-v="keys"><i>🔑</i><span>Send my keys to Lara’s place</span>${svcPill('deliver')}</button><button class="chip" data-a="go" data-v="panadol"><i>💊</i><span>Pick up Panadol from the pharmacy</span>${svcPill('buy')}</button>`,'sugg');
   add(`Prefer to do it yourself? <a href="deliver-flow.html" data-m>Deliver your stuff</a> · <a href="buy-flow.html" data-m>Buy something</a>`,'manual');
 }
-async function onAsk(text,photo){
-  clearChips();me(text,photo);await think(1300);
-  bot(`${photo?'That looks like a 20W USB-C power adapter. ':''}Got it, a charger for your iPhone 15.<div class="tags"><span>Buy something</span><span>iPhone 15 charger</span><span>Near ABC Achrafieh</span><span>Up to $25</span></div>`);
+async function start(k,text,photo){
+  const c=SC[k];st.sc=k;clearChips();me(text||c.msg,photo);await think(1300);
+  bot(`${photo?'That looks like a 20W USB-C power adapter. ':''}This is a <b>${SVC[c.svc].n}</b> request. ${c.why==='You already have the item'?'You already have the item, so a driver picks it up and drops it off.':'You want it bought, so your Butler shops for it.'}
+    <div class="det">${svcPill(c.svc)}<a class="sw" href="${c.svc==='buy'?'deliver-flow.html':'buy-flow.html'}">Not right? Switch</a></div><div class="tags">${c.tags.map(t=>`<span>${t}</span>`).join('')}</div>`);
+  if(c.pick){st.opt='makan';await think(900);return card()}
   await think(900);
-  bot(`Do you need the <b>USB-C cable</b>, the <b>power adapter</b>, or both?`);
-  add(`<button class="chip" data-a="need" data-v="cable">Cable</button><button class="chip" data-a="need" data-v="adapter">Adapter</button><button class="chip" data-a="need" data-v="both">Both</button>`,'chips');
+  bot(c.q);
+  if(c.pick)add(c.opts.map(o=>`<button class="place" data-a="opt" data-v="${o[0]}"><span class="pi">${PL[o[0]][0]}</span><span><b>${PL[o[0]][1]}</b><small>${PL[o[0]][2]}</small></span></button>`).join('')+`<button class="place alt" data-a="opt" data-v="ask">Somewhere else</button>`,'places'),permNote();
+  else add(c.opts.map(o=>`<button class="chip" data-a="opt" data-v="${o[0]}">${o[1]}</button>`).join(''),'chips');
 }
-async function onNeed(v){
-  st.need=v;clearChips();me({cable:'Just the cable.',adapter:'Just the adapter.',both:'Both.'}[v]);await think(1100);
-  bot(`Where should I bring it?`);
-  add(`<button class="place" data-a="drop" data-v="makan"><span class="pi">🏠</span><span><b>Makan</b><small>Nasr Building, Talaat Al-Andalusi St.</small></span></button><button class="place" data-a="drop" data-v="work"><span class="pi">💼</span><span><b>Work</b><small>Beirut Digital District, Bldg 1062</small></span></button><button class="place alt" data-a="drop" data-v="ask">Somewhere else</button>`,'places');
-  add(`<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#7b8790" stroke-width="2.4"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>From your saved places`,'perm');
+function permNote(){add(`<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#7b8790" stroke-width="2.4"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>From your saved places`,'perm')}
+function url(step){const c=SC[st.sc];
+  if(c.svc==='deliver')return `deliver-flow.html?ai=keys&pickup=${st.opt==='ask'?'makan':st.opt}${step?'&step='+step:''}`;
+  const ai=st.sc==='charger'?st.opt:'panadol-'+st.opt;return `buy-flow.html?ai=${ai}&drop=${st.drop==='ask'?'makan':st.drop}${step?'&step='+step:''}`}
+async function onOpt(v){
+  const c=SC[st.sc];st.opt=v;clearChips();
+  if(c.pick){
+    if(v==='ask'){me('Somewhere else.');await think(800);bot(`No problem. I’ve filled in the item and drop-off. Set the pick-up on the next screen.`);await think(700);location.href=url(1);return}
+    me(c.opts.find(o=>o[0]===v)[2]);await think(1300);return card()}
+  me(c.opts.find(o=>o[0]===v)[2]);await think(1100);st.drop='makan';return card();
+  bot(c.placeQ);
+  add(c.places.map(p=>`<button class="place" data-a="drop" data-v="${p}"><span class="pi">${PL[p][0]}</span><span><b>${PL[p][1]}</b><small>${PL[p][2]}</small></span></button>`).join('')+`<button class="place alt" data-a="drop" data-v="ask">Somewhere else</button>`,'places');permNote();
 }
-function reqURL(step){return `buy-flow.html?ai=${st.need}&drop=${st.drop==='ask'?'makan':st.drop}${step?'&step='+step:''}`}
-const ITEMS={adapter:['1 × Apple 20W USB-C power adapter'],cable:['1 × Apple USB-C charge cable, 1 m']};
 async function onDrop(v){
   st.drop=v;clearChips();
-  if(v==='ask'){me('Somewhere else.');await think(800);bot(`No problem. I’ve filled in your items and store. Pick the address on the next screen.`);await think(700);location.href=reqURL(2);return}
-  me(v==='makan'?'Makan.':'Work.');await think(1300);
-  const it=st.need==='both'?[...ITEMS.adapter,...ITEMS.cable]:ITEMS[st.need];
-  const where=v==='makan'?['Makan','Nasr Building, Talaat Al-Andalusi St.']:['Work','Beirut Digital District, Bldg 1062'];
-  bot(`Here’s your request. Check it, then review and authorize.`);
-  add(`<div class="rh"><b>Your request</b><span>Buy something</span></div>
-    <a class="rr" href="${reqURL(1)}"><span class="k">Items</span><span class="v">${it.join('<br>')}</span><span class="e">Edit</span></a>
-    <a class="rr" href="${reqURL(2)}"><span class="k">Buy from</span><span class="v">ABC Achrafieh<small>Or the nearest store that has it</small></span><span class="e">Edit</span></a>
-    <a class="rr" href="${reqURL(2)}"><span class="k">Deliver to</span><span class="v">${where[0]}<small>${where[1]} · Now</small></span><span class="e">Edit</span></a>
-    <a class="rr" href="${reqURL(3)}"><span class="k">Budget</span><span class="v">Up to $25<small>About LBP 2,240,000 for the items</small></span><span class="e">Edit</span></a>
-    <div class="rf"><div class="note"><span>🔒</span><span>Nothing is bought or charged until you authorize on the next screen.</span></div><a class="cta" href="${reqURL(3)}">Review &amp; authorize</a></div>`,'req');
+  if(v==='ask'){me('Somewhere else.');await think(800);bot(`No problem. I’ve filled in your items and store. Pick the address on the next screen.`);await think(700);location.href=url(2);return}
+  me(PL[v][1]+'.');await think(1300);card();
 }
-async function onOther(t){clearChips();me(t);await think(900);bot(`In this prototype, try the charger example. The same chat would open Deliver or Buy with the details filled in.`);add(`<button class="chip" data-a="ask">iPhone 15 charger near ABC Achrafieh, $25</button>`,'chips')}
-function voice(){if(st.busy||comp.classList.contains('rec'))return;comp.classList.add('rec');setTimeout(()=>{comp.classList.remove('rec');onAsk(ASK)},CAP?0:2200)}
-function photo(){if(st.busy)return;onAsk('This charger, for my iPhone 15. From a store near ABC Achrafieh, budget $25.',true)}
-function send(){const t=inp.value.trim();if(!t||st.busy)return;inp.value='';sync();/(charger|iphone|cable|adapter)/i.test(t)?onAsk(t):onOther(t)}
+function card(){const c=SC[st.sc];
+  bot(`Here’s your request. I used ${c.svc==='deliver'?'<b>Makan</b>, your usual address, for pick-up':'<b>Makan</b>, your usual address'}. Tap Edit to change anything.`);
+  let rows;
+  if(c.svc==='deliver'){const p=PL[st.opt];rows=`<a class="rr" href="${url(2)}"><span class="k">Item</span><span class="v">House keys<small>Personal item</small></span><span class="e">Edit</span></a>
+    <a class="rr" href="${url(1)}"><span class="k">Pick up</span><span class="v">${p[1]}<small>${p[2]}</small></span><span class="e">Edit</span></a>
+    <a class="rr" href="${url(1)}"><span class="k">Deliver to</span><span class="v">Lara’s place<small>Ras Al Nabeh · Lara · +961 71 234 567</small></span><span class="e">Edit</span></a>
+    <a class="rr" href="${url(2)}"><span class="k">When</span><span class="v">Now<small>Fee shown before you pay</small></span><span class="e">Edit</span></a>`}
+  else{const w=PL[st.drop];rows=`<a class="rr" href="${url(1)}"><span class="k">Items</span><span class="v">${c.items[st.opt].join('<br>')}</span><span class="e">Edit</span></a>
+    <a class="rr" href="${url(2)}"><span class="k">Buy from</span><span class="v">${c.store[0]}<small>${c.store[1]}</small></span><span class="e">Edit</span></a>
+    <a class="rr" href="${url(2)}"><span class="k">Deliver to</span><span class="v">${w[1]}<small>${w[2]} · Now</small></span><span class="e">Edit</span></a>
+    <a class="rr" href="${url(3)}"><span class="k">Budget</span><span class="v">${c.budget[0]}<small>${c.budget[1]}</small></span><span class="e">Edit</span></a>`}
+  add(`<div class="rh"><b>Your request</b>${svcPill(c.svc)}</div>${rows}
+    <div class="rf"><div class="note"><span>🔒</span><span>${c.svc==='buy'?'Nothing is bought or charged until you authorize on the next screen.':'Nothing is charged until you confirm on the next screen.'}</span></div><a class="cta" href="${url(3)}">${c.svc==='buy'?'Review &amp; authorize':'Review &amp; pay'}</a></div>`,'req');
+}
+async function onOther(t){clearChips();me(t);await think(900);bot(`In this prototype, try one of the examples. Anything you need bought becomes <b>Buy something</b>; anything you already have becomes <b>Deliver your stuff</b>.`);add(`<button class="chip" data-a="go" data-v="charger">iPhone 15 charger</button><button class="chip" data-a="go" data-v="keys">Send my keys</button><button class="chip" data-a="go" data-v="panadol">Panadol</button>`,'chips')}
+function voice(){if(st.busy||comp.classList.contains('rec'))return;comp.classList.add('rec');setTimeout(()=>{comp.classList.remove('rec');start('charger')},CAP?0:2200)}
+function photo(){if(st.busy)return;start('charger','This charger, for my iPhone 15. From a store near ABC Achrafieh, budget $25.',true)}
+function send(){const t=inp.value.trim();if(!t||st.busy)return;inp.value='';sync();
+  /(charger|iphone|cable|adapter)/i.test(t)?start('charger',t):/(key|send|deliver|bring .* to|drop)/i.test(t)?start('keys',t):/(panadol|pharmac|medicine)/i.test(t)?start('panadol',t):onOther(t)}
 function sync(){const has=!!inp.value.trim();document.querySelector('[data-a=send]').style.display=has?'flex':'none';document.querySelector('[data-a=voice]').style.display=has?'none':'flex'}
 inp.addEventListener('input',sync);inp.addEventListener('keydown',e=>{if(e.key==='Enter')send()});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||st.busy)return;const a=b.dataset.a,v=b.dataset.v;
-  if(a==='ask')onAsk(ASK);else if(a==='other')onOther(b.textContent.trim().replace(/^\S+/,'').trim());else if(a==='need')onNeed(v);else if(a==='drop')onDrop(v);else if(a==='voice')voice();else if(a==='photo')photo();else if(a==='send')send()});
+  if(a==='go')start(v);else if(a==='opt')onOpt(v);else if(a==='drop')onDrop(v);else if(a==='voice')voice();else if(a==='photo')photo();else if(a==='send')send()});
 const q=new URLSearchParams(location.search),CAP=!!q.get('cap');
 intro();
 (async function demo(sc){if(!sc||sc==='intro')return;
   if(sc==='listen'){comp.classList.add('rec');return}
-  await onAsk(ASK);if(sc==='clarify')return;
-  await onNeed('both');if(sc==='address')return;
-  await onDrop('makan');setTimeout(()=>{chat.scrollTop=1e5},400);
+  const k=q.get('sc')||'charger';await start(k);if(sc==='clarify'&&k!=='keys')return;
+  if(k!=='keys')await onOpt(k==='charger'?'both':'extra1');setTimeout(()=>{chat.scrollTop=1e5},400);
 })(q.get('screen'));
 if(CAP)document.querySelectorAll('.in').forEach(x=>x.classList.remove('in'));
 </script>

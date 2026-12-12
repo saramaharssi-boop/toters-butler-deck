@@ -2096,7 +2096,7 @@ const q=new URLSearchParams(location.search);
 document.querySelectorAll('.jump a').forEach(a=>a.classList.toggle('on',a.dataset.s===(q.get('screen')||'s1')));
 if(q.get('cap'))document.body.classList.add('cap');
 if(q.get('step')&&!q.get('ai')){S.items=defItems();S.store='autozone';S.est=1500000;S.step=Math.min(3,Math.max(1,+q.get('step')))}
-if(q.get('ai')){const w=q.get('ai'),AD={name:'Apple 20W USB-C power adapter',qty:1,photo:false},CB={name:'Apple USB-C charge cable, 1 m',qty:1,photo:false};S.items=w==='both'?[AD,CB]:w==='cable'?[CB]:[AD];S.store='abca';S.est=2240000;S.drop=['makan','work','lara'].includes(q.get('drop'))?q.get('drop'):'makan';S.ai=true;S.step=Math.min(3,Math.max(1,+(q.get('step')||3)));if(window.self!==window.top)window.BH_HOME='butler-home.html?nointro&only=ai'}
+if(q.get('ai')){const w=q.get('ai'),AD={name:'Apple 20W USB-C power adapter',qty:1,photo:false},CB={name:'Apple USB-C charge cable, 1 m',qty:1,photo:false};const PN={'panadol-extra1':[{name:'Panadol Extra',qty:1,photo:false}],'panadol-extra2':[{name:'Panadol Extra',qty:2,photo:false}],'panadol-reg1':[{name:'Panadol, regular',qty:1,photo:false}]};if(PN[w]){S.items=PN[w];S.store='mazen';S.est=0}else{S.items=w==='both'?[AD,CB]:w==='cable'?[CB]:[AD];S.store='abca';S.est=2240000}S.drop=['makan','work','lara'].includes(q.get('drop'))?q.get('drop'):'makan';S.ai=true;S.step=Math.min(3,Math.max(1,+(q.get('step')||3)));if(window.self!==window.top)window.BH_HOME='butler-home.html?nointro&only=ai'}
 render();
 (function demo(sc){if(!sc)return;
   const fill=()=>{S.items=defItems();S.store='autozone';S.est=1500000};

@@ -871,6 +871,7 @@ body.cap .jump{display:none}
 .sec>.tipw{margin-top:-8px}
 .sec>.tipw{background:none;border:0;padding:4px 2px 0;border-radius:0}
 .actions:has(>a.ghost){gap:10px;padding-bottom:12px}.actions>a.ghost{padding:8px 10px 6px}
+.ainote{display:flex;gap:8px;align-items:flex-start;margin:0 15px 12px;padding:10px 12px;border-radius:14px;background:#e6f6f1;border:1px solid #bfe7dc;font-size:12px;line-height:16px;color:#2c3a36}.ainote b{color:#0b6b59}
 </style>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
@@ -1026,6 +1027,7 @@ function step2(){
     </div>
   </div></div>`;
 }
+function aiNote(){return S.ai?`<div class="ainote"><span>✨</span><span><b>Prepared with Ask Butler.</b> Check every detail and edit anything. Nothing is charged until you confirm.</span></div>`:''}
 function step3(){
   const p=addr(S.pickup),d=addr(S.drop),c=CATS.find(x=>x.id===S.cat),pm=PAY.find(x=>x.id===S.pay);
   const stop=(a,label,lead)=>`<button class="rv-stop" data-a="edit1">${lead}
@@ -1033,7 +1035,7 @@ function step3(){
      <span class="c">${ICON.phone}${esc(a.who)} · ${esc(a.ph)}</span></span>${ICON.chev}</button>`;
   const tipBtns=TIPS.map(t=>`<button class="tip ${!S.customTip&&S.tip===t?'on':''}" data-a="tip" data-v="${t}">${t?(t/1000)+'K':'No tip'}</button>`).join('')
     +`<button class="tip ${S.customTip?'on':''}" data-a="tipother">${S.customTip?(S.tip/1000)+'K':'Other'}</button>`;
-  return hero(3)+`<div class="services"><div class="panel">
+  return hero(3)+`<div class="services"><div class="panel">${aiNote()}
     <div class="sec">
       <div class="card dd">
         <div class="dd-h"><b>Delivery details</b><button data-a="edit1">Edit</button></div>
@@ -1562,7 +1564,8 @@ const q=new URLSearchParams(location.search);
 document.querySelectorAll('.jump a').forEach(a=>a.classList.toggle('on',a.dataset.s===(q.get('screen')||'')));
 if(q.get('cap'))document.body.classList.add('cap');
 if(location.hash.includes('figmacapture')){const sc=document.createElement('script');sc.src='https://mcp.figma.com/mcp/html-to-design/capture.js';sc.async=true;document.head.appendChild(sc)}
-if(q.get('step')){S.pickup='lara';S.desc='Laptop charger';S.step=Math.min(3,Math.max(1,+q.get('step')))}
+if(q.get('step')&&!q.get('ai')){S.pickup='lara';S.desc='Laptop charger';S.step=Math.min(3,Math.max(1,+q.get('step')))}
+if(q.get('ai')==='keys'){S.pickup=['makan','work'].includes(q.get('pickup'))?q.get('pickup'):'makan';S.drop='lara';S.cat='personal';S.desc='House keys';S.ai=true;S.step=Math.min(3,Math.max(1,+(q.get('step')||3)));if(window.self!==window.top)window.BH_HOME='butler-home.html?nointro&only=ai'}
 render();
 // demo deep-links: ?screen=...  (used to capture every state)
 (function demo(sc){if(!sc)return;
