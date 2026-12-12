@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <defs>
+    <clipPath id="c"><circle cx="100" cy="100" r="100"/></clipPath>
+    <radialGradient id="bg" cx="50%" cy="35%" r="75%"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#ffe9da"/></radialGradient>
+    <radialGradient id="skin" cx="42%" cy="38%" r="65%"><stop offset="0" stop-color="#f6d2b4"/><stop offset=".6" stop-color="#e2b08c"/><stop offset="1" stop-color="#c98d68"/></radialGradient>
+    <radialGradient id="hair" cx="40%" cy="25%" r="80%"><stop offset="0" stop-color="#4a3226"/><stop offset=".55" stop-color="#2a1a12"/><stop offset="1" stop-color="#140b07"/></radialGradient>
+    <radialGradient id="top" cx="45%" cy="20%" r="85%"><stop offset="0" stop-color="#1fb596"/><stop offset=".6" stop-color="#00866f"/><stop offset="1" stop-color="#055a4b"/></radialGradient>
+    <radialGradient id="eye" cx="40%" cy="35%" r="70%"><stop offset="0" stop-color="#4a2e20"/><stop offset="1" stop-color="#140b07"/></radialGradient>
+    <radialGradient id="neck" cx="50%" cy="0%" r="100%"><stop offset="0" stop-color="#b57a58"/><stop offset="1" stop-color="#dba684"/></radialGradient>
+    <linearGradient id="set" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4a4f55"/><stop offset="1" stop-color="#22262a"/></linearGradient>
+    <radialGradient id="cup" cx="40%" cy="35%" r="70%"><stop offset="0" stop-color="#ff9a52"/><stop offset=".6" stop-color="#f76a10"/><stop offset="1" stop-color="#c9500b"/></radialGradient>
+    <filter id="soft" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="3"/></filter>
+  </defs>
+  <g clip-path="url(#c)">
+    <rect width="200" height="200" fill="url(#bg)"/>
+    <!-- body / polo -->
+    <path d="M22 214c0-40 32-64 78-64s78 24 78 64z" fill="url(#top)"/>
+    <!-- polo collar -->
+    <path d="M80 154l20 18 20-18-6-6-14 12-14-12z" fill="#04493d" opacity=".55"/>
+    <path d="M100 172v26" stroke="#04493d" stroke-width="2.4" opacity=".45" stroke-linecap="round"/>
+    <!-- neck -->
+    <path d="M85 134h30v20c-8 9-22 9-30 0z" fill="url(#neck)"/>
+    <!-- head -->
+    <ellipse cx="100" cy="96" rx="44" ry="48" fill="url(#skin)"/>
+    <!-- ears -->
+    <ellipse cx="57" cy="102" rx="7" ry="9.5" fill="#d29c78"/>
+    <ellipse cx="143" cy="102" rx="7" ry="9.5" fill="#d29c78"/>
+    <!-- stubble / short beard -->
+    <path d="M58 104c2 26 18 44 42 44s40-18 42-44c-6 12-12 18-20 20-6-6-14-8-22-8s-16 2-22 8c-8-2-14-8-20-20z" fill="#2a1a12" opacity=".28"/>
+    <!-- moustache -->
+    <path d="M86 119q14-7 28 0q-6 3-14 2q-8 1-14-2z" fill="#2a1a12" opacity=".7"/>
+    <!-- short hair with textured top -->
+    <path d="M55 96c-6-38 14-64 46-64 30 0 50 22 44 62-4-14-10-24-18-28-10 6-30 8-48 4-10 6-18 14-24 26z" fill="url(#hair)"/>
+    <path d="M62 60c10-14 28-22 44-20 18 2 32 12 36 28-12-10-28-14-44-12-14 1-26 2-36 4z" fill="#3a271c"/>
+    <!-- hair gloss -->
+    <path d="M80 46c12-6 26-6 38-2" stroke="#7a5642" stroke-width="5" fill="none" stroke-linecap="round" opacity=".5" filter="url(#soft)"/>
+    <!-- face highlight -->
+    <ellipse cx="88" cy="84" rx="15" ry="9" fill="#fff" opacity=".2" filter="url(#soft)"/>
+    <!-- brows: thicker, straighter -->
+    <path d="M73 88q9-5 18-1M109 87q9-4 18 1" stroke="#1f130d" stroke-width="4.2" fill="none" stroke-linecap="round"/>
+    <!-- eyes: glossy -->
+    <ellipse cx="83" cy="102" rx="6.4" ry="7.6" fill="url(#eye)"/>
+    <ellipse cx="117" cy="102" rx="6.4" ry="7.6" fill="url(#eye)"/>
+    <circle cx="85.3" cy="98.8" r="2.4" fill="#fff"/>
+    <circle cx="119.3" cy="98.8" r="2.4" fill="#fff"/>
+    <circle cx="80.8" cy="105.4" r="1" fill="#fff" opacity=".8"/>
+    <circle cx="114.8" cy="105.4" r="1" fill="#fff" opacity=".8"/>
+    <!-- light blush -->
+    <ellipse cx="70" cy="116" rx="8" ry="5" fill="#ff8f86" opacity=".28" filter="url(#soft)"/>
+    <ellipse cx="130" cy="116" rx="8" ry="5" fill="#ff8f86" opacity=".28" filter="url(#soft)"/>
+    <!-- nose -->
+    <path d="M98 104q-4 8 0 11q3 1 6-1" stroke="#b77c5a" stroke-width="2.2" fill="none" stroke-linecap="round" opacity=".75"/>
+    <!-- friendly smile -->
+    <path d="M89 126q11 11 22 0z" fill="#9e3a32"/>
+    <path d="M89 126q11 3 22 0" stroke="#fff" stroke-width="1.6" fill="none" opacity=".9"/>
+    <!-- headset band -->
+    <path d="M52 100c-4-44 18-70 48-70s52 26 48 70" stroke="url(#set)" stroke-width="6" fill="none" stroke-linecap="round"/>
+    <!-- ear cups -->
+    <rect x="44" y="90" width="15" height="26" rx="7.5" fill="url(#set)"/>
+    <rect x="141" y="90" width="15" height="26" rx="7.5" fill="url(#set)"/>
+    <rect x="47" y="95" width="9" height="16" rx="4.5" fill="url(#cup)"/>
+    <rect x="144" y="95" width="9" height="16" rx="4.5" fill="url(#cup)"/>
+    <!-- mic boom -->
+    <path d="M52 114c2 16 14 24 28 24" stroke="#2c3035" stroke-width="3.4" fill="none" stroke-linecap="round"/>
+    <ellipse cx="83" cy="138" rx="5.5" ry="4.2" fill="url(#cup)"/>
+  </g>
+</svg>

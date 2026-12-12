@@ -1,0 +1,1534 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Nunito+Sans:opsz,wght@6..12,400;6..12,600;6..12,700;6..12,800&display=swap" rel="stylesheet">
+<title>Toters Butler — three-step flow (low-fi)</title>
+<style>
+  :root{--g9:#141414;--g8:#2b2b2b;--g7:#474747;--g6:#6b6b6b;--g5:#8f8f8f;--g4:#b8b8b8;--g3:#d9d9d9;--g2:#ededed;--g1:#f6f6f6;--green:#0fa678;--greenD:#0b8a63;--err:#c0392b;--z:.78}
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{font:14px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Text",Inter,"Segoe UI",Roboto,sans-serif;color:var(--g9);background:#e7e7e7}
+  button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-align:left}
+  input,textarea{font:inherit;color:inherit}
+
+  /* ---------- top controls ---------- */
+  .top{position:sticky;top:0;z-index:50;background:#fff;border-bottom:1px solid var(--g3);padding:10px 22px;display:flex;gap:10px 16px;align-items:center;flex-wrap:wrap}
+  .top h1{font-size:15px;margin:0 8px 0 0;white-space:nowrap}
+  .ctl{display:flex;align-items:center;gap:8px}
+  .ctl > span{font-size:12px;color:var(--g6);font-weight:600}
+  .seg{display:inline-flex;border:1px solid var(--g3);border-radius:10px;overflow:hidden;background:#fff}
+  .seg button{padding:6px 10px;font-size:12.5px;border-right:1px solid var(--g3);white-space:nowrap}
+  .seg button:last-child{border-right:0}
+  .seg button.on{background:var(--g9);color:#fff}
+  .reset{font-size:13px;border:1px solid var(--g3);border-radius:10px;padding:6px 12px}
+  .cdesc{padding:14px 22px 0;color:var(--g7);font-size:14px;max-width:1100px}
+  .cdesc b{color:var(--g9)}
+
+  /* ---------- stage ---------- */
+  .stage{overflow-x:auto;padding:16px 22px 28px}
+  .flowrow{display:flex;gap:22px;align-items:flex-start;width:max-content}
+  .col{display:flex;flex-direction:column;gap:8px}
+  .cap{font-size:13px;font-weight:600;display:flex;gap:8px;align-items:center;height:22px}
+  .cap .num{background:var(--g9);color:#fff;border-radius:6px;padding:1px 7px;font-size:12px}
+  .cap .num.ghost{background:var(--g4)}
+  .cap small{color:var(--g6);font-weight:400}
+  .arrow{align-self:center;color:var(--g5);font-size:22px;margin-top:20px}
+
+  /* ---------- phone ---------- */
+  .phone{zoom:var(--z);width:390px;height:844px;background:#fff;border:1px solid var(--g4);border-radius:40px;position:relative;overflow:hidden;display:flex;flex-direction:column;transition:box-shadow .2s,opacity .2s}
+  .phone.active{box-shadow:0 0 0 4px var(--g9)}
+  .phone.idle{opacity:.72}
+  .status{height:44px;flex:0 0 auto;display:flex;justify-content:space-between;align-items:center;padding:0 26px;font-size:13px;font-weight:600}
+  .hd{height:52px;flex:0 0 auto;display:flex;align-items:center;gap:8px;padding:0 12px;border-bottom:1px solid var(--g2)}
+  .hd-t{flex:1;text-align:center;font-weight:700;font-size:16px;line-height:1.2}
+  .hd-t small{display:block;font-weight:500;font-size:11.5px;color:var(--g6)}
+  .ic-btn{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-size:20px;flex:0 0 auto}
+  .ic-btn:hover{background:var(--g1)}
+  .progress{display:flex;gap:4px;padding:8px 16px 0}
+  .progress i{flex:1;height:3px;border-radius:2px;background:var(--g3)}
+  .progress i.on{background:var(--g9)}
+  .plabel{font-size:11.5px;color:var(--g6);padding:5px 16px 0}
+  .plabel b{color:var(--g9);font-weight:600}
+  .detect{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;font-size:12px;color:var(--g6);align-items:center}
+  .detect span.it{border:1px solid #bfe6d6;background:#e6f5ef;color:var(--g9);border-radius:99px;padding:2px 9px}
+  .body{flex:1;overflow-y:auto;padding:14px 16px 24px;position:relative}
+  .ft{flex:0 0 auto;border-top:1px solid var(--g2);padding:12px 16px 26px;background:#fff}
+  .ft-price{display:flex;justify-content:space-between;align-items:baseline;font-size:12.5px;color:var(--g6);margin-bottom:8px}
+  .ft-price b{font-size:16px;color:var(--g9)}
+  .cta{display:block;width:100%;background:var(--green);color:#fff;text-align:center;font-weight:700;font-size:15px;border-radius:14px;padding:14px}
+  .cta:hover{background:var(--greenD)}
+  .cta.sec{background:#fff;color:var(--g9);border:1.5px solid var(--g9);margin-top:8px}
+
+  /* ---------- content atoms ---------- */
+  .sec{margin-bottom:18px}
+  .sec-h{display:flex;align-items:center;gap:8px;font-weight:700;font-size:14.5px;margin-bottom:8px}
+  .sec-h .sp{flex:1}
+  .req{font-size:11px;font-weight:600;color:var(--g6);border:1px solid var(--g3);border-radius:99px;padding:1px 7px}
+  .opt{font-size:11px;font-weight:500;color:var(--g5)}
+  .tag{font-size:9.5px;font-weight:700;letter-spacing:.05em;border:1px dashed var(--g7);color:var(--g7);border-radius:4px;padding:0 4px;line-height:15px;text-transform:uppercase;white-space:nowrap}
+  .tag.as{border-style:dotted;color:var(--g6);border-color:var(--g6)}
+  .inp{width:100%;border:1px solid var(--g3);border-radius:10px;padding:11px 12px;font-size:14px;background:#fff;outline:none;resize:none}
+  .inp:focus{border-color:var(--g9)}
+  .inp.bad{border-color:var(--err)}
+  .err-t{color:var(--err);font-size:12px;margin-top:5px}
+  .help{font-size:12px;color:var(--g6);margin-top:5px}
+  .chips{display:flex;flex-wrap:wrap;gap:6px}
+  .chip{border:1px solid var(--g3);border-radius:10px;padding:8px 11px;font-size:13px;background:#fff;line-height:1.25}
+  .chip small{display:block;font-size:11px;color:var(--g6)}
+  .chip.on{background:var(--g9);border-color:var(--g9);color:#fff}
+  .chip.on small{color:#d5d5d5}
+  .chips.bad .chip{border-color:var(--err)}
+  .seg2{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+  .warn{border:1px solid var(--err);border-radius:10px;padding:10px 12px;font-size:12.5px;color:var(--err);margin-top:8px}
+  .link{font-size:13px;font-weight:600;text-decoration:underline;text-underline-offset:2px}
+  .link.sm{font-size:12.5px}
+  .muted{color:var(--g6)}
+  .divider{height:8px;background:var(--g1);margin:4px -16px 16px}
+
+  .route{border:1px solid var(--g3);border-radius:14px;overflow:hidden}
+  .route.bad{border-color:var(--err)}
+  .stop{display:flex;gap:10px;align-items:flex-start;padding:12px;width:100%}
+  .stop + .stop,.stopwrap + .stopwrap{border-top:1px solid var(--g2)}
+  .stop .dot{width:12px;height:12px;border-radius:50%;background:var(--g9);margin-top:4px;flex:0 0 auto}
+  .stop .dot.sq{border-radius:3px;background:var(--g5)}
+  .stop .tx{flex:1;min-width:0}
+  .stop small{display:block;font-size:11.5px;color:var(--g6)}
+  .stop b{display:block;font-size:14px}
+  .stop .ln{display:block;font-size:12px;color:var(--g6);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .stop .chev{color:var(--g5);align-self:center}
+  .stop b.ph{color:var(--g5);font-weight:500}
+  .stop.bad b.ph{color:var(--err)}
+  .sub{padding:0 12px 12px 34px}
+  .sub-row{display:flex;align-items:center;gap:8px;margin-top:6px;font-size:12.5px;flex-wrap:wrap}
+  .sub-row .k{color:var(--g6);min-width:64px}
+  .mini{border:1px solid var(--g3);border-radius:99px;padding:4px 10px;font-size:12px;background:#fff}
+  .mini.on{background:var(--g9);border-color:var(--g9);color:#fff}
+  .fields{display:grid;gap:6px;margin-top:8px}
+  .fee-pill{font-size:12px;font-weight:600;border:1px solid var(--g3);border-radius:99px;padding:2px 9px}
+
+  .irow{display:flex;gap:8px;align-items:center;margin-bottom:6px}
+  .qty{display:flex;align-items:center;border:1px solid var(--g3);border-radius:10px;height:44px;flex:0 0 auto}
+  .qty button{width:28px;height:42px;text-align:center;font-size:16px}
+  .qty span{min-width:18px;text-align:center;font-weight:600}
+  .irow .inp{flex:1}
+  .ix{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;color:var(--g6);font-size:16px;flex:0 0 auto}
+  .ix:hover{background:var(--g1)}
+  .idet{margin:-2px 0 10px 0;padding-left:0}
+  .idet .inp{font-size:13px;padding:9px 11px}
+
+  .list-row{display:flex;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid var(--g2);width:100%}
+  .list-row:last-child{border-bottom:0}
+  .list-row .k{font-size:12px;color:var(--g6);width:74px;flex:0 0 auto}
+  .list-row .v{flex:1;font-size:13.5px;min-width:0}
+  .list-row .v small{display:block;color:var(--g6);font-size:12px}
+  .list-row .e{font-size:12.5px;font-weight:600;text-decoration:underline}
+  .sum{display:flex;justify-content:space-between;font-size:13.5px;padding:3px 0}
+  .sum.tot{font-weight:700;font-size:15px;border-top:1px solid var(--g2);margin-top:6px;padding-top:9px}
+  .note-box{border:1px dashed var(--g4);border-radius:10px;padding:9px 11px;font-size:12px;color:var(--g7);margin-top:8px}
+  .strip{display:flex;align-items:center;gap:10px;border:1px solid var(--g3);border-radius:12px;padding:11px 12px;width:100%;margin-bottom:6px;font-size:13.5px}
+  .strip .k{color:var(--g6);font-size:12px;width:62px}
+  .strip .v{flex:1}
+  .repeat{display:flex;align-items:center;gap:10px;border:1.5px solid var(--g9);border-radius:12px;padding:11px 12px;margin-bottom:16px}
+  .repeat .v{flex:1;font-size:13px}
+  .repeat .v small{display:block;color:var(--g6);font-size:11.5px}
+  .mini-btn{background:var(--green);color:#fff;font-weight:700;font-size:13px;border-radius:10px;padding:8px 12px}
+
+  .ibox{border:1px solid var(--g3);border-radius:14px;padding:12px;margin-bottom:10px}
+  .ibox-h{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+  .lbl2{font-size:12px;color:var(--g6)}
+  .qrow{display:flex;justify-content:space-between;align-items:center;margin-top:10px;font-size:14px}
+  .dashed{display:block;width:100%;text-align:center;border:1.5px dashed var(--g4);border-radius:12px;padding:14px;margin-top:10px;font-size:13.5px;color:var(--g7)}
+  .big{font-size:24px;font-weight:800;margin:4px 0 16px;letter-spacing:-.01em}
+  .prefs{display:flex;justify-content:space-between;align-items:center;width:100%;border-top:1px solid var(--g2);margin-top:10px;padding:14px 0 4px;font-size:14.5px}
+  .prefs b{font-weight:500}
+  .acard{border:1.5px solid var(--g9);border-radius:14px;padding:12px 12px 14px;margin:12px 0}
+  .acard.soft{border:1px solid var(--g3)}
+  .acard-h{display:flex;align-items:center;gap:8px;font-size:15px;font-weight:700;margin-bottom:4px}
+  .tl{display:flex;gap:4px;margin:10px 0 4px}
+  .tl i{flex:1;height:4px;border-radius:2px;background:var(--g3)}
+  .tl i.on{background:var(--g9)}
+  .tl-l{display:flex;justify-content:space-between;font-size:10.5px;color:var(--g6);margin-bottom:12px}
+  .hero{font-size:19px;font-weight:800;letter-spacing:-.01em;margin-top:2px}
+  .irow2{display:flex;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px solid var(--g2);font-size:13px}
+  .irow2 small{display:block;color:var(--g6);font-size:11.5px}
+  .irow2 .p{text-align:right;white-space:nowrap;font-weight:600}
+  .na{color:var(--g5);text-decoration:line-through}
+  .photo-ph{height:64px;border-radius:10px;background:repeating-linear-gradient(45deg,var(--g2) 0 8px,var(--g1) 8px 16px);display:grid;place-items:center;font-size:12px;color:var(--g6);margin-top:10px}
+  .cta.off{background:var(--g3);color:var(--g6);pointer-events:none}
+  .push{position:absolute;left:10px;right:10px;top:46px;z-index:7;background:#fff;border:1px solid var(--g4);border-radius:16px;padding:10px 12px;box-shadow:0 8px 22px rgba(0,0,0,.2);font-size:12.5px;width:auto;text-align:left}
+  .push b{display:block;font-size:13px}
+  .push .app{font-size:10.5px;color:var(--g6);letter-spacing:.04em;text-transform:uppercase;margin-bottom:2px}
+  .simbar{display:flex;gap:6px;margin-left:6px}
+  .simbtn{font-size:11.5px;border:1px solid var(--g4);border-radius:8px;padding:1px 8px;background:#fff;font-weight:600}
+  .simbtn:hover{border-color:var(--g9)}
+  #post{padding:4px 22px 10px}
+  #post h2{font-size:22px;margin:22px 0 4px}
+  #post p.s{color:var(--g7);margin:0 0 12px;max-width:1100px}
+  .scn-tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+  .scn-tabs button{border:1px solid var(--g3);background:#fff;border-radius:99px;padding:6px 12px;font-size:13px}
+  .scn-tabs button.on{background:var(--g9);color:#fff;border-color:var(--g9)}
+  .scn-note{font-size:13px;color:var(--g7);margin:-4px 0 10px;max-width:1100px}
+  .swap{position:absolute;right:44px;top:-17px;width:34px;height:34px;border-radius:50%;border:1px solid var(--g3);background:#fff;display:grid;place-items:center;font-size:15px;z-index:2}
+  .swap:hover{border-color:var(--g9)}
+  .mapprev{margin-top:10px;border:1px solid var(--g3);border-radius:14px;overflow:hidden}
+  .mapprev svg{display:block;width:100%;height:120px;background:repeating-linear-gradient(45deg,#f1f1f1 0 10px,#e9e9e9 10px 20px)}
+  .mapprev .mp-f{display:flex;justify-content:space-between;align-items:center;padding:8px 12px;font-size:12.5px}
+  .limits{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:10px;font-size:12px;color:var(--g6)}
+  .limits span{border:1px solid var(--g3);border-radius:99px;padding:2px 8px}
+  .hint{font-size:12px;color:var(--g6);margin-top:6px;line-height:1.5}
+  .hint b{color:var(--g8);font-weight:600}
+  .grp{display:flex;flex-direction:column;gap:10px}
+  .grp-h{font-size:15px;font-weight:700;padding-bottom:8px;border-bottom:1px solid var(--g4);margin-bottom:4px}
+  .grp-h small{font-weight:400;color:var(--g6)}
+  .groups{display:flex;gap:40px;align-items:flex-start;width:max-content}
+  .num.ab{background:var(--g9)}
+  .ico{width:64px;height:64px;border-radius:50%;display:grid;place-items:center;margin:8px auto 12px}
+  .ico.g{background:#e6f5ef;color:var(--green)}
+  .ico.w{background:#fff1dc;color:#d98a00}
+  .ctr{text-align:center}
+  .ctr h3{font-size:20px;margin:0 0 6px;line-height:1.25}
+  .ctr p{font-size:13px;color:var(--g6);margin:0 0 14px}
+  .vtl{margin:8px 0 14px}
+  .vtl div{display:flex;align-items:center;gap:12px;font-size:14px;padding:9px 0;position:relative}
+  .vtl div i{width:20px;height:20px;border-radius:50%;border:2px solid var(--g3);flex:0 0 auto;display:grid;place-items:center;font-size:11px;font-style:normal;background:#fff;z-index:1}
+  .vtl div.d i{background:var(--green);border-color:var(--green);color:#fff}
+  .vtl div.c i{border-color:var(--green);box-shadow:inset 0 0 0 3px #fff,inset 0 0 0 10px var(--green)}
+  .vtl div.c{font-weight:700}
+  .vtl div.f{color:var(--g5)}
+  .vtl div span.t{margin-left:auto;font-size:12px;color:var(--g6);font-weight:400}
+  .vtl div:not(:last-child)::after{content:"";position:absolute;left:9px;top:29px;height:20px;border-left:2px solid var(--g3)}
+  .gbox{background:#e6f5ef;border-radius:12px;padding:11px 12px;font-size:12.5px;color:var(--g7)}
+  .gbox b{color:var(--g9);display:block;font-size:13px}
+  .abox{background:#fff1dc;border-radius:10px;padding:9px 10px;display:flex;justify-content:space-between;font-weight:700;font-size:13.5px;margin-top:8px}
+  .tolrow{display:flex;align-items:center;gap:8px;background:#e6f5ef;border-radius:10px;padding:10px 12px;font-size:13.5px;font-weight:600;width:100%;margin-top:8px}
+  .tolrow .ck{width:18px;height:18px;border-radius:4px;border:2px solid var(--green);display:grid;place-items:center;font-size:11px;color:#fff}
+  .tolrow.on .ck{background:var(--green)}
+  .tolrow.off{background:var(--g1)}
+  .radio{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--g3);border-radius:12px;padding:11px 12px;width:100%;margin-bottom:8px;font-size:13.5px}
+  .radio i{width:20px;height:20px;border-radius:50%;border:2px solid var(--g4);flex:0 0 auto;margin-top:1px}
+  .radio.on{background:#e6f5ef;border-color:#bfe6d6}
+  .radio.on i{border-color:var(--green);box-shadow:inset 0 0 0 4px #fff,inset 0 0 0 10px var(--green)}
+  .radio small{display:block;color:var(--g6);font-size:12px;font-weight:400}
+  .navrow{display:flex;align-items:center;gap:12px;border:1px solid var(--g3);border-radius:12px;padding:12px;width:100%;font-size:14px;font-weight:600;margin-top:12px}
+  .navrow span{flex:1}
+  .assump{display:grid;grid-template-columns:1.1fr 1fr 1fr 1fr 1fr;gap:18px;align-items:center;background:#fff;border:1px solid var(--g3);border-radius:16px;padding:18px 22px;margin-top:6px;max-width:1880px}
+  .assump .h{font-size:16px;font-weight:700}
+  .assump .h small{display:block;font-weight:400;color:var(--g6);font-size:12.5px}
+  .assump .it{display:flex;gap:10px;font-size:13px;color:var(--g6)}
+  .assump .it b{display:block;color:var(--g9);font-size:13.5px}
+  .assump svg{flex:0 0 auto}
+  .counter{text-align:right;font-size:11.5px;color:var(--g5);margin-top:4px}
+  .photobtn{display:flex;justify-content:center;align-items:center;gap:8px;border:1px solid var(--g3);border-radius:12px;padding:11px;width:100%;font-size:13.5px;font-weight:600;margin-top:12px}
+
+  /* ============ Toters revamp theme: Toters colours + type, talabat-style patterns ============ */
+  .card{display:block}
+  .rv .phone{--green:#00B492;--greenD:#009A7D;--mint:#E8F7F2;--mint2:#D2F0E7;--g9:#17191C;--g8:#2B2E33;--g7:#474B52;--g6:#6E737B;--g5:#9EA3AA;--g4:#C8CCD1;--g3:#E3E5E8;--g2:#EFF0F2;--g1:#F6F7F8;--err:#E0473C;
+    font-family:"Nunito Sans",-apple-system,BlinkMacSystemFont,"SF Pro Text",sans-serif;border-color:#D5D8DC;background:#fff}
+  /* header: left-aligned title next to the arrow */
+  .rv .phone .hd{border-bottom:0;height:56px;padding:0 10px}
+  .rv .phone .hd-t{text-align:left;font-weight:600;font-size:17px;padding-left:2px}
+  .rv .phone .hd-t small{font-weight:400}
+  .rv .phone .progress{padding:2px 16px 0;gap:6px}
+  .rv .phone .progress i{height:4px;border-radius:4px;background:var(--g2)}
+  .rv .phone .progress i.on{background:var(--green)}
+  .rv .phone .plabel{padding:8px 16px 0;font-size:12px}
+  .rv .phone .plabel b{color:var(--g9);font-weight:600}
+  .rv .phone .body{background:#fff;padding:14px 16px 24px}
+  /* type: large but medium weight */
+  .rv .phone .big{font-weight:600;font-size:25px;letter-spacing:-.015em;margin:6px 0 18px;line-height:1.2}
+  .rv .phone .sec-h{font-weight:600;font-size:16px;margin-bottom:10px}
+  .rv .phone .sec,.rv .phone .card{background:transparent;padding:0;margin-bottom:24px;border-radius:0}
+  .rv .phone .divider{display:none}
+  .rv .phone .card .list-row:last-child{border-bottom:0}
+  /* tiles: thin border, no shadow */
+  .rv .phone .route,.rv .phone .navrow,.rv .phone .mapprev{border:1px solid var(--g3);border-radius:14px;box-shadow:none;background:#fff}
+  .rv .phone .navrow{padding:14px}
+  .rv .phone .card{border:1px solid var(--g3);border-radius:14px;padding:4px 14px}
+  .rv .phone .list-row{border-bottom-color:var(--g2)}
+  .rv .phone .list-row .e,.rv .phone .link{color:var(--green)!important;text-decoration:none;font-weight:600}
+  .rv .phone .stop .dot{background:var(--green)}
+  .rv .phone .stop .dot.sq{background:var(--g9)}
+  /* inputs: outlined */
+  .rv .phone .inp{background:#fff;border:1px solid var(--g4);border-radius:12px;padding:13px 14px}
+  .rv .phone .inp:focus{border-color:var(--green);box-shadow:0 0 0 3px var(--mint)}
+  .rv .phone .inp.bad{border-color:var(--err)}
+  .rv .phone textarea.inp{min-height:110px}
+  /* pill chips; selected = solid fill */
+  .rv .phone .chip,.rv .phone .mini{border:1px solid var(--g4);border-radius:999px;background:#fff;font-weight:500;padding:9px 14px}
+  .rv .phone .seg2 .chip,.rv .phone .chips[style*="grid"] .chip{border-radius:14px;padding:11px 14px}
+  .rv .phone .chip.on,.rv .phone .mini.on{background:var(--green);border-color:var(--green);color:#fff}
+  .rv .phone .chip.on small{color:#E6FFF8}
+  .rv .phone .mini{padding:5px 12px}
+  /* pill buttons */
+  .rv .phone .cta{background:var(--green);border-radius:999px;font-weight:600;font-size:16px;padding:15px;box-shadow:none}
+  .rv .phone .cta:hover{background:var(--greenD)}
+  .rv .phone .cta.sec{background:#fff;color:var(--g9);border:1px solid var(--g4)}
+  .rv .phone .ft{border-top:0;background:#fff;padding:10px 16px 26px}
+  .rv .phone .ft-price{color:var(--g6)}
+  .rv .phone .ft-price b{font-weight:700}
+  /* banners: tinted, with icon */
+  .rv .phone .note-box{background:#EEF5FF;border:0;border-radius:12px;color:var(--g8);padding:12px 14px}
+  .rv .phone .gbox{background:var(--mint);border-radius:12px;color:var(--g8)}
+  .rv .phone .abox{background:#FFF7E1;border:1px solid #F3D27A;border-radius:12px}
+  .rv .phone .help{color:var(--g6)}
+  .rv .phone .fee-pill{background:var(--mint);border:0;color:#00876D;font-weight:600}
+  .rv .phone .tolrow{background:#fff;border:1px solid var(--g3);border-radius:14px;font-weight:500}
+  .rv .phone .tolrow.on{background:var(--mint);border-color:var(--mint2)}
+  .rv .phone .tolrow .ck{border-radius:6px;border-color:var(--g4)}
+  .rv .phone .tolrow.on .ck{border-color:var(--green)}
+  .rv .phone .radio{border:1px solid var(--g3);border-radius:14px}
+  .rv .phone .radio.on{background:var(--mint);border-color:var(--green)}
+  .rv .phone .slot{border:1px solid var(--g3);border-radius:12px}
+  .rv .phone .slot.on{background:var(--mint);border-color:var(--green);color:var(--g9)}
+  /* status screens: tinted hero band with big icon and title */
+  .rv .phone .ctr{background:var(--mint);margin:-14px -16px 18px;padding:26px 20px 26px;border-radius:0 0 28px 28px}
+  .rv .phone .ctr .ico{background:#fff;width:72px;height:72px}
+  .rv .phone .ctr .ico.w{color:#E39A00}
+  .rv .phone .ctr .ico.g{color:var(--green)}
+  .rv .phone .ctr h3{font-weight:600;font-size:22px;letter-spacing:-.01em}
+  .rv .phone .ctr p{color:var(--g7);margin:0}
+  .rv .phone .ico.w{background:#FFF3D6}
+  .rv .phone .vtl div.d i{background:var(--green);border-color:var(--green)}
+  .rv .phone .vtl div.c i{border-color:var(--green);box-shadow:inset 0 0 0 3px #fff,inset 0 0 0 10px var(--green)}
+  .rv .phone .vtl div.c{font-weight:600}
+  /* sheets: X in a circle, soft top */
+  .rv .phone .sheet{border-radius:24px 24px 0 0}
+  .rv .phone .sheet .sh-h{font-weight:600}
+  .rv .phone .photo-ph{border-radius:12px}
+  .rv .phone .photobtn{border:1px solid var(--g4);border-radius:999px;font-weight:600}
+  .rv .phone .counter{color:var(--g5)}
+  .rv .phone .tag{border-color:#B8BEC6;color:#8A919B}
+  .rv .phone .sum.tot{font-weight:700}
+  .rv .phone .swap{border:1px solid var(--g3);box-shadow:none;color:var(--green)}
+  .rv .phone .irow2{border-bottom-color:var(--g2)}
+  /* home: brand header band + search pill */
+  .rv .phone .homeband{background:var(--green);margin:-14px -16px 16px;padding:8px 16px 22px;border-radius:0 0 26px 26px;color:#fff}
+  .rv .phone .homeband .loc{font-size:14px;font-weight:500;margin-bottom:10px}
+  .rv .phone .homeband .loc b{font-weight:700}
+  .rv .phone .homeband .search{background:#fff;border-radius:999px;color:var(--g6);padding:11px 16px;font-size:14px}
+  .rv .phone .banner{background:var(--mint);border:0;color:#00876D;font-weight:600;border-radius:12px}
+  .rv .phone .svc{border:1px solid var(--g3);border-radius:16px;box-shadow:none}
+  .rv .phone .svc .ph{background:var(--mint)}
+  .rv .phone .tabbar b{color:var(--green)}
+  .rv .phone.idle{opacity:1}
+  .rv .phone .link.quiet{color:var(--g6)!important;font-weight:500}
+  .homeband{display:none}
+  .rv .phone .homeband{display:block}
+  .rv .phone[data-k="home"] .status{background:var(--green);color:#fff}
+
+  /* home page */
+  .hcats{display:flex;justify-content:space-between;gap:6px;margin:4px 0 20px}
+  .hcat{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:12px;font-weight:600;color:var(--g8);width:62px}
+  .hcat-i{position:relative;width:58px;height:58px;border-radius:16px;background:var(--g1);display:grid;place-items:center;font-size:26px}
+  .hcat.on .hcat-i{background:var(--mint,#E8F7F2);box-shadow:inset 0 0 0 2px var(--green)}
+  .hcat.on{color:var(--green)}
+  .hbadge{position:absolute;top:-6px;right:-8px;background:#FF5A3C;color:#fff;font-size:9.5px;font-weight:800;border-radius:99px;padding:1px 6px}
+  .hsec{margin-bottom:22px}
+  .hsec-h{font-size:18px;font-weight:600;margin-bottom:10px}
+  .hsec-h span{font-weight:400;color:var(--g6);font-size:14px}
+  .hlimits{width:100%;background:var(--mint,#E8F7F2);color:#00876D;border-radius:12px;padding:9px 12px;font-size:12.5px;font-weight:600;display:flex;justify-content:space-between;margin-bottom:10px}
+  .htile{display:flex;align-items:center;gap:12px;width:100%;border:1px solid var(--g3);border-radius:16px;padding:14px;margin-bottom:10px;background:#fff}
+  .htile-i{width:54px;height:54px;border-radius:14px;background:var(--mint,#E8F7F2);color:var(--green);display:grid;place-items:center;flex:0 0 auto}
+  .htile-i.sm{width:40px;height:40px;border-radius:12px}
+  .htile-t{flex:1;min-width:0}
+  .htile-t b{display:block;font-size:15.5px;font-weight:600}
+  .htile-t span{display:block;font-size:12.5px;color:var(--g6);line-height:1.35}
+  .htile-go{font-size:22px;color:var(--g5)}
+  .hrecent{display:flex;align-items:center;gap:12px;border:1px solid var(--g3);border-radius:16px;padding:12px}
+  .hagain{border:1px solid var(--green);color:var(--green);border-radius:99px;padding:6px 12px;font-size:12.5px;font-weight:600;white-space:nowrap}
+  /* home */
+  .banner{border:1px solid var(--g3);border-radius:12px;padding:10px 12px;font-size:13px;display:flex;gap:8px;align-items:center;margin-bottom:12px}
+  .svc{display:flex;gap:12px;align-items:center;border:1px solid var(--g3);border-radius:14px;padding:14px;margin-bottom:10px;width:100%}
+  .svc .ph{width:56px;height:56px;border-radius:12px;background:var(--g2);flex:0 0 auto}
+  .svc b{display:block;font-size:15px}
+  .svc span{font-size:12.5px;color:var(--g6)}
+  .tabbar{display:flex;justify-content:space-around;border-top:1px solid var(--g2);padding:10px 0 26px;font-size:11px;color:var(--g6)}
+  .tabbar b{color:var(--g9)}
+
+  /* sheets */
+  .shade{position:absolute;inset:0;background:rgba(0,0,0,.38);z-index:5}
+  .sheet{position:absolute;left:0;right:0;bottom:0;max-height:88%;background:#fff;border-radius:22px 22px 0 0;z-index:6;display:flex;flex-direction:column}
+  .sheet .grab{width:40px;height:4px;border-radius:2px;background:var(--g3);margin:8px auto 4px}
+  .sheet .sh-h{padding:6px 16px 10px;font-weight:700;font-size:17px}
+  .sheet .sh-h small{display:block;font-weight:400;font-size:12.5px;color:var(--g6)}
+  .sheet .sh-b{overflow-y:auto;padding:0 16px 8px}
+  .sheet .sh-f{padding:10px 16px 26px;border-top:1px solid var(--g2)}
+  .slot{display:flex;justify-content:space-between;border:1px solid var(--g3);border-radius:10px;padding:11px 12px;margin-bottom:6px;width:100%;font-size:13.5px}
+  .slot.on{border-color:var(--g9);box-shadow:inset 0 0 0 1px var(--g9);font-weight:700}
+  .lim{display:flex;gap:10px;align-items:center;padding:9px 0;font-size:13.5px}
+  .lim i{width:30px;height:30px;border-radius:8px;background:var(--g2);flex:0 0 auto}
+  .cd{position:relative;overflow:hidden}
+  .cd .bar{position:absolute;left:0;top:0;bottom:0;background:rgba(0,0,0,.16)}
+  .cd span{position:relative}
+
+  /* ---------- docs below ---------- */
+  .docs{max-width:1180px;margin:0 auto;padding:10px 22px 80px}
+  .docs h2{font-size:22px;margin:36px 0 6px}
+  .docs p.s{color:var(--g7);margin:0 0 14px}
+  table{width:100%;table-layout:fixed;border-collapse:collapse;background:#fff;border:1px solid var(--g3);font-size:13.5px}
+  th,td{border-bottom:1px solid var(--g2);padding:9px 12px;text-align:left;vertical-align:top}
+  th{background:var(--g1);font-size:12px;color:var(--g6);font-weight:600}
+  th:first-child{width:24%}
+  td small{color:var(--g6)}
+  td.n{text-align:center;font-variant-numeric:tabular-nums}
+  th.n{text-align:center}
+  tr.hl td{background:#f0faf6}
+  .cols3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+  .box{background:#fff;border:1px solid var(--g3);border-radius:12px;padding:14px 16px;font-size:13.5px}
+  .box h3{margin:0 0 8px;font-size:15px}
+  .box ul{margin:0;padding-left:18px}
+  .box li{margin:3px 0}
+  .box .lab{font-size:11.5px;font-weight:700;color:var(--g6);text-transform:uppercase;letter-spacing:.05em;margin-top:8px}
+  .box.on{border-color:var(--g9);box-shadow:inset 0 0 0 1px var(--g9)}
+  .legend{display:flex;gap:18px;flex-wrap:wrap;font-size:13px;color:var(--g7);margin:0 0 10px}
+  @media (max-width:900px){.cols3{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="top" id="top"></div>
+<div class="cdesc" id="cdesc"></div>
+<div class="stage" id="stage"><div class="flowrow" id="flow"></div></div>
+<div id="post"></div>
+<div class="docs" id="docs"></div>
+
+<script>
+/* ================= data (from the current Toters screens) ================= */
+const ME={name:'Lara (you)',phone:'+961 70 123 456'};
+const SAVED=[
+  {id:'makan',name:'Makan',line:'Nsouli building, Talait shahdeh, 0',contact:{name:'Lara (you)',phone:'+961 70 123 456'}},
+  {id:'work',name:'Work',line:'Yahya Salman street, Baba, 2',contact:{name:'Rami Haddad (reception)',phone:'+961 71 234 567'}},
+  {id:'home',name:'Home',line:'Beirut Arab University, Sadyk bldg 2, 4th floor',contact:{name:'Rania Khoury',phone:'+961 3 456 789'}},
+  {id:'aytam',name:'Al Aytam Petroleum',line:'Beirut, Lebanon'},
+];
+const PINNED={id:'pin',name:'Pinned location',line:'Hamra main street (map pin)'};
+const SAVED_RECEIVERS=[{name:'Rami',phone:'+961 71 234 567'}];
+const DAYS=[{k:'today',t:'Today',d:'Dec 11'},{k:'tom',t:'Tomorrow',d:'Dec 12'},{k:'sun',t:'Sunday',d:'Dec 13'}];
+const TIPS=[0,60000,99000,150000];
+const BUDGETS=[1000000,2500000,5000000];
+const SIZES=[
+  {k:'S',t:'Small',d:'Fits in a bag'},
+  {k:'M',t:'Medium',d:'Shoebox, up to 5 kg'},
+  {k:'L',t:'Large',d:'Up to 10 kg, fits on the bike'},
+  {k:'XL',t:'Bigger or heavier',d:'Over 10 kg or bulky'},
+];
+const STORES=[{id:'st1',name:'AutoZone',line:'Dora, Bourj Hammoud'},{id:'st2',name:'Spinneys',line:'Achrafieh'},{id:'st3',name:'Mazen Pharmacy',line:'Hamra'}];
+const SUBS=[{k:'call',t:'Call me'},{k:'similar',t:'Buy similar'},{k:'skip',t:'Skip it'}];
+
+const FLOWS={
+  A:[['home','Entry','existing'],['request','Screen 1 · Request',''],['checkout','Screen 2 · Checkout',''],['placed','Done','']],
+  B:[['home','Home','Toters','⌂'],['what','What do you need?','','1'],['wherewhen','Where & when?','','2'],['checkout','Review & authorize','','3'],['postA','Within budget','no action','A'],['postB','Exceeds budget','approval','B'],['postC','Item unavailable','replacement','C'],['done','Order completed','','D']],
+  C:[['home','Entry','existing'],['compose','Single adaptive screen',''],['placed','Done','']],
+};
+const CDESC={
+  A:'<b>Concept A — Two-stage.</b> Screen 1 holds the whole request (what → where → when) in a structured order. Screen 2 is a short checkout for money decisions only. The delivery fee appears on screen 1 as soon as both places are known.',
+  B:'<b>Three-step flow.</b> Deliver: Where? → What & when? → Review order. Buy: What do you need? → Where & when? → Review & authorize, then A / B / C → D after placing the request.',
+  C:'<b>Concept C — Adaptive.</b> One compact screen. Follow-up questions appear only when needed (size after the item, budget after the first buy item). Less common choices open in bottom sheets. Returning users can repeat the last request.',
+};
+
+/* ================= state ================= */
+const ui={style:'rv',scn:'within',scnActive:0,concept:'B',service:'deliver',returning:false,z:.78,active:0,sheet:null,showErr:{},count:6,timer:null,expanded:{},returnTo:null,scrollTo:null,draft:null};
+let S;
+function init(empty){
+  S={pickup:null,dropoff:SAVED[0],
+     contact:{pickup:{...ME},dropoff:{...SAVED[0].contact}},
+     handover:{mode:'me',name:'',phone:''},
+     recipient:{mode:'me',name:'',phone:''},
+     notes:{pickup:{text:'',call:false,ring:false},dropoff:{text:'',door:false,call:false,ring:false}},
+     item:{desc:'',size:null,photo:false},
+     store:{mode:null,name:'',loc:null},
+     items:[{name:'',qty:1,note:'',photo:false}],
+     budget:null,budgetOther:'',subs:'call',
+     time:{mode:'now',day:null,slot:null},
+     pay:'visa',tip:0};
+  S.max=0;S.buyNote='';S.buyPhoto=false;S.req='';S.var=0;S.tol=false;S.cChoice='replace';S.bState=null;S.cState=null;S.doneVia='A';
+  if(ui.service==='buy'&&!empty){S.items=[{name:'Oil filter · Toyota 2016',qty:1,note:'',photo:false},{name:'Engine oil · 5W-30, 4L',qty:1,note:'',photo:false}];S.store={mode:'specific',name:'AutoZone',loc:STORES[0]};S.max=1500000;S.req='1 oil filter for Toyota Corolla 2016\n1 engine oil 5W-30, 4L'}
+  ui.trk={phase:'tostore',push:false,sheet:null};
+  ui.showErr={};ui.expanded={};ui.returnTo=null;ui.sheet=null;stopTimer();
+}
+init();
+
+/* ================= helpers ================= */
+const fmt=n=>'LBP '+Number(n).toLocaleString('en-US');
+const fmtK=n=>n>=1000000?(n/1000000)+'M':(n/1000)+'K';
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const isBuy=()=>ui.service==='buy';
+const DIST={'makan,work':'6.2 km · ~25 min','home,makan':'3.8 km · ~15 min','aytam,makan':'8.5 km · ~30 min','home,work':'5.1 km · ~20 min','makan,pin':'2.9 km · ~12 min','pin,work':'4.4 km · ~18 min','home,pin':'1.6 km · ~8 min','aytam,work':'9.0 km · ~32 min','aytam,home':'7.7 km · ~28 min','aytam,pin':'8.1 km · ~29 min'};
+const DELIVER_B=[['home','Entry','existing'],['where','Step 1 · Pickup & drop-off',''],['what','Step 2 · What & when',''],['checkout','Step 3 · Review order',''],['placed','Done','']];
+const flow=()=>ui.concept==='B'&&!isBuy()?DELIVER_B:FLOWS[ui.concept];
+const keyAt=i=>flow()[i][0];
+function get(path){return path.split('.').reduce((o,k)=>o?.[k],S)}
+function set(path,v){const p=path.split('.');let o=S;for(let i=0;i<p.length-1;i++)o=o[p[i]];o[p.at(-1)]=v}
+function validPhone(p){return (p||'').replace(/\D/g,'').length>=7}
+function budgetVal(){if(ui.service==='buy')return S.max||0;return S.budget==='other'?(parseInt(String(S.budgetOther).replace(/\D/g,''))||0):S.budget}
+function slotsFor(day){
+  const start=day==='today'?13*60+15:9*60;const out=[];
+  for(let i=0;i<10;i++){const a=start+i*15,b=a+15;const f=m=>String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');out.push(f(a)+' – '+f(b))}
+  return out;
+}
+function timeLabel(){
+  if(S.time.mode==='now')return 'Now · 35–60 min';
+  if(!S.time.slot)return 'Schedule — pick a time';
+  const d=DAYS.find(x=>x.k===S.time.day);return d.t+', '+d.d+' · '+S.time.slot;
+}
+function fee(){
+  if(!S.dropoff)return null;
+  let a;
+  if(isBuy()){if(!S.store.mode)return null;a=S.store.mode==='specific'&&S.store.loc?S.store.loc:null;if(!a)return {v:490000,from:true}}
+  else{a=S.pickup;if(!a)return null}
+  if(a.id===S.dropoff.id)return null;
+  const t={'makan,pin':520000,'pin,work':560000,'home,pin':490000,'aytam,work':660000,'aytam,home':620000,'aytam,pin':630000,'makan,st1':490000,'makan,st2':490000,'makan,st3':520000,'makan,work':590000,'home,makan':540000,'aytam,makan':640000,'home,work':560000,'pin,makan':520000};
+  return {v:t[[a.id,S.dropoff.id].sort().join()]||570000,from:false};
+}
+function itemsFilled(){if(ui.service==='buy'&&ui.concept==='B')return S.req.split('\n').map(x=>x.trim()).filter(Boolean).map(n=>({name:n,qty:1}));return S.items.filter(i=>i.name.trim())}
+function reqShort(){return itemsFilled().map(i=>{const w=i.name.replace(/^\d+\s*[x×]?\s*/i,'').split(/\s+for\s+|,/i)[0].split(/\s+/).filter(x=>!/\d/.test(x)).slice(0,2).join(' ');return w}).join(', ').replace(/^./,c=>c.toUpperCase())}
+function maxAuth(){return Math.round((S.max||0)*(S.tol?1.2:1))}
+function unitPrice(name){const n=name.toLowerCase();if(n.includes('filter'))return 450000;if(n.includes('oil'))return 980000;if(n.includes('brake'))return 1350000;return 600000}
+const shortName=n=>n.split(/[·,]/)[0].trim();
+const CARDS={visa:'Visa •• 2202',mc:'Mastercard •• 7781',cash:'Cash on delivery'};
+function payLabel(){return CARDS[S.pay]||CARDS.visa}
+function holdAmount(){const f=fee();return maxAuth()+(f?f.v:0)+S.tip}
+const ORDER_NO='#BT-48213';
+
+/* required-field check per scope */
+function missing(scopes){
+  const m=[];
+  if(scopes.includes('loc')){
+    if(!isBuy()&&!S.pickup)m.push('pickup');
+    if(!S.dropoff)m.push('dropoff');
+    if(!isBuy()&&S.pickup&&S.dropoff&&S.pickup.id===S.dropoff.id)m.push('same');
+    if(isBuy()&&(!S.store.mode||(S.store.mode==='specific'&&!S.store.name.trim())))m.push('store');
+    if(!isBuy()){if(!validPhone(S.contact.pickup.phone))m.push('cpick');if(!validPhone(S.contact.dropoff.phone))m.push('cdrop')}
+    if(isBuy()&&S.recipient.mode==='other'){if(!S.recipient.name.trim())m.push('rname');if(!validPhone(S.recipient.phone))m.push('rphone')}
+  }
+  if(scopes.includes('what')){
+    if(!isBuy()){if(!S.item.desc.trim())m.push('desc')}
+    else{if(!itemsFilled().length)m.push(ui.concept==='B'?'req':'items')}
+  }
+  if(scopes.includes('when')){if(S.time.mode==='schedule'&&!S.time.slot)m.push('slot')}
+  if(scopes.includes('max')&&isBuy()&&S.pay!=='cash'&&!(S.max>=50000))m.push('budget');
+  return m;
+}
+const SEC_OF={req:'sec-what',cpick:'sec-route',cdrop:'sec-route',pickup:'sec-route',dropoff:'sec-route',same:'sec-route',store:'sec-route',hname:'sec-route',hphone:'sec-route',rname:'sec-route',rphone:'sec-route',desc:'sec-what',size:'sec-what',toobig:'sec-what',items:'sec-what',budget:'sec-what',slot:'sec-when'};
+const SCOPES={request:['loc','what','when'],where:['loc'],what:['what','when'],wherewhen:['loc','when'],compose:['loc','what','when'],checkout:['loc','what','when','max']};
+
+/* render context */
+let R={scr:null,miss:[],show:false};
+const bad=k=>R.show&&R.miss.includes(k);
+const E=(k,msg)=>bad(k)?`<div class="err-t">${msg}</div>`:'';
+const tagNew=t=>`<span class="tag" title="Newly proposed">${t||'New'}</span>`;
+const tagAs=t=>`<span class="tag as" title="Assumption to validate">${t||'Assumption'}</span>`;
+
+/* ================= building blocks ================= */
+const IC={
+ basket:'<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9h18l-2 11H5L3 9z"/><path d="M8 9l4-5 4 5"/><path d="M9 13v4M12 13v4M15 13v4"/></svg>',
+ alert:'<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v6"/><circle cx="12" cy="16.5" r=".6" fill="currentColor"/></svg>',
+ check:'<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.8 2.8L16.5 9"/></svg>',
+ store:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M4 10v10h16V10"/><path d="M3 10l2-6h14l2 6z"/><path d="M10 20v-5h4v5"/></svg>',
+ pin:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 21s7-6 7-11a7 7 0 10-14 0c0 5 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>',
+ cam:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>',
+ cal:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>',
+ card:'<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M3 10h18M7 15h4"/></svg>',
+ pct:'<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M19 5L5 19"/><circle cx="7" cy="7" r="2.5"/><circle cx="17" cy="17" r="2.5"/></svg>',
+ clock:'<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
+ truck:'<svg width="28" height="26" viewBox="0 0 26 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M2 6h13v10H2zM15 10h5l3 3v3h-8"/><circle cx="6" cy="18" r="2"/><circle cx="19" cy="18" r="2"/></svg>',
+ receipt:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></svg>',
+ bag:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M5 8h14l-1 12H6z"/><path d="M9 8V6a3 3 0 016 0v2"/></svg>',
+ refresh:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M20 12a8 8 0 01-14 5M4 12a8 8 0 0114-5"/><path d="M18 3v4h-4M6 21v-4h4"/></svg>',
+ info:'<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v6"/><circle cx="12" cy="7.5" r=".6" fill="currentColor"/></svg>',
+ edit:'',
+};
+
+function statusBar(){return `<div class="status"><span>11:50</span><span>▂▄▆ ▭</span></div>`}
+function hd(title,o={}){
+  return `<div class="hd">${o.back===false?'<span class="ic-btn"></span>':'<button class="ic-btn" data-a="back" aria-label="Back">←</button>'}
+  <div class="hd-t">${title}${o.sub?`<small>${o.sub}</small>`:''}</div>
+  ${o.right||'<span class="ic-btn"></span>'}</div>`;
+}
+const limitsBtn=`<button class="ic-btn" data-a="sheet" data-v="limits" aria-label="Delivery limits" title="Delivery limits">ⓘ</button>`;
+
+function secWhatDeliver(adaptive,noTitle){
+  const showSize=!adaptive||S.item.desc.trim().length>1||S.item.size;
+  return `<div class="sec" id="sec-what">
+    ${noTitle?'':`<div class="sec-h"><span>What are we picking up?</span><span class="sp"></span><span class="req">Required</span></div>`}
+    <textarea class="inp ${bad('desc')?'bad':''}" rows="2" data-f="item.desc" placeholder="e.g. Phone charger, house keys, documents">${esc(S.item.desc)}</textarea>
+    ${E('desc','Tell the driver what to pick up.')}
+    ${showSize?`<div class="sec-h" style="margin:12px 0 8px"><span>Size</span>${tagNew()}<span class="sp"></span><span class="req">Required</span></div>
+      <div class="chips ${bad('size')?'bad':''}" style="display:grid;grid-template-columns:1fr 1fr">${SIZES.map(z=>`<button class="chip ${S.item.size===z.k?'on':''}" data-a="size" data-v="${z.k}">${z.t}<small>${z.d}</small></button>`).join('')}</div>
+      ${E('size','Pick a size so we send the right driver.')}
+      ${S.item.size==='XL'?`<div class="warn">Butler can't carry this. Items must fit on the back of a motorbike and weigh 10 kg max.</div>`:''}`:''}
+    <div style="margin-top:10px">${S.item.photo?`<span class="mini on">Photo added ✓</span> <button class="link sm" data-a="photo">Remove</button>`:`<button class="link sm" data-a="photo">＋ Add a photo</button> <span class="opt">Optional</span>`}</div>
+  </div>`;
+}
+
+function itemRows(adaptive){
+  const rows=S.items.map((it,i)=>`<div class="irow"><input class="inp ${bad('items')&&i===0?'bad':''}" data-f="items.${i}.name" value="${esc(it.name)}" placeholder="${i===0?'e.g. Oil filter · Toyota 2016':'Another item'}">${S.items.length>1?`<button class="ix" data-a="rmItem" data-v="${i}" aria-label="Remove item" title="Remove">✕</button>`:''}</div>`).join('');
+  const open=ui.expanded.bdet||S.buyNote||S.buyPhoto;
+  return rows+(S.items.length<8?`<button class="link" style="display:block;margin:10px 0" data-a="addItem">＋ Add another item</button>`:'')+
+    (open?`<div class="fields"><textarea class="inp" rows="2" data-f="buyNote" placeholder="Brand, size, quantity… e.g. Bosch filter, 2 bottles">${esc(S.buyNote)}</textarea>
+      <div>${S.buyPhoto?`<span class="mini on">Photo added ✓</span> <button class="link sm" data-a="bphoto">Remove</button>`:`<button class="link sm" data-a="bphoto">＋ Add photo</button>`}</div></div>`
+     :`<button class="link" style="display:block" data-a="toggle" data-v="bdet">＋ Add photo or details</button>`);
+}
+
+function prefsBlock(){
+  const open=ui.expanded.budget||S.budget;
+  if(!open)return `<div style="margin-top:14px"><button class="link" data-a="toggle" data-v="budget">＋ Set a max budget</button> <span class="opt">Optional</span>
+    <div class="help">Not sure of the price? Leave it. The Butler confirms the price at the store.</div></div>`;
+  return `<div class="sec-h" style="margin:16px 0 6px"><span>Max for items</span>${tagNew()}<span class="sp"></span><span class="opt">Optional</span></div>
+    <div class="chips">${BUDGETS.map(b=>`<button class="chip ${S.budget===b?'on':''}" data-a="budget" data-v="${b}">Up to ${fmtK(b)}</button>`).join('')}
+      <button class="chip ${S.budget==='other'?'on':''}" data-a="budget" data-v="other">Other</button></div>
+    ${S.budget==='other'?`<input class="inp" style="margin-top:6px" inputmode="numeric" data-f="budgetOther" value="${esc(S.budgetOther)}" placeholder="Amount in LBP, e.g. 3,000,000">`:''}
+    <div class="help">Within your max, the Butler buys right away. Above it, you approve the price in the app first.</div>
+    <button class="link sm" style="margin-top:6px" data-a="noBudget">No max, ask me first</button>`;
+}
+function secReqBuy(){
+  return `<div class="sec" id="sec-what">
+    <textarea class="inp ${bad('req')?'bad':''}" rows="6" maxlength="500" data-f="req" placeholder="e.g. 1 oil filter for Toyota Corolla 2016">${esc(S.req)}</textarea>
+    <div class="counter">${S.req.length} / 500</div>
+    ${E('req','Tell the Butler what to buy.')}
+    <button class="photobtn" data-a="bphoto">${IC.cam}${S.buyPhoto?'Photo added ✓ · Remove':'Add photo <span class="opt">(optional)</span>'}</button>
+    <div class="help" style="margin-top:14px">Examples:<br>• 2 wiper blades for Kia Sportage<br>• Printer ink HP 305</div>
+  </div>`;
+}
+function secWhatBuy(adaptive,noTitle){
+  const showMore=!adaptive||itemsFilled().length;
+  return `<div class="sec" id="sec-what">
+    ${noTitle?'':`<div class="sec-h"><span>What do you need?</span><span class="sp"></span><span class="req">Required</span></div>`}
+    ${itemRows(adaptive)}
+    ${E('items','Add at least one item.')}
+  </div>`;
+}
+
+function personBlock(kind,label){
+  const P=kind==='handover'?S.handover:S.recipient;
+  const ek=kind==='handover'?['hname','hphone']:['rname','rphone'];
+  const saved=kind==='recipient'&&ui.returning?SAVED_RECEIVERS:[];
+  return `<div class="sub-row"><span class="k">${label}</span>
+      <button class="mini ${P.mode==='me'?'on':''}" data-a="person" data-v="${kind}:me">Me</button>
+      ${saved.map(r=>`<button class="mini ${P.mode==='other'&&P.name===r.name?'on':''}" data-a="person" data-v="${kind}:saved:${r.name}">${r.name}</button>`).join('')}
+      <button class="mini ${P.mode==='other'&&!saved.some(r=>r.name===P.name)?'on':''}" data-a="person" data-v="${kind}:other">Someone else</button>${tagNew()}</div>
+    ${P.mode==='other'?`<div class="fields">
+      <input class="inp ${bad(ek[0])?'bad':''}" data-f="${kind}.name" value="${esc(P.name)}" placeholder="Name">
+      ${E(ek[0],'Add a name.')}
+      <input class="inp ${bad(ek[1])?'bad':''}" data-f="${kind}.phone" value="${esc(P.phone)}" inputmode="tel" placeholder="Phone · +961">
+      ${E(ek[1],'Add a phone number so the driver can reach them.')}</div>`:''}`;
+}
+
+function notesOpen(stop){
+  const N=S.notes[stop];
+  const opts=stop==='pickup'?[['call','Call me on arrival'],['ring',"Don't ring the doorbell"]]:[['door','Leave at door'],['call','Call me on arrival'],['ring',"Don't ring the doorbell"]];
+  return `<div class="sub-row"><span class="k">Driver</span>${opts.map(o=>`<button class="mini ${N[o[0]]?'on':''}" data-a="note" data-v="${stop}:${o[0]}">${o[1]}</button>`).join('')}</div>
+    <div class="fields"><textarea class="inp" rows="2" data-f="notes.${stop}.text" placeholder="Write instructions (optional)">${esc(N.text)}</textarea></div>`;
+}
+function notesSummary(stop){
+  const N=S.notes[stop];const m={door:'Leave at door',call:'Call me',ring:"Don't ring"};
+  const on=Object.keys(m).filter(k=>N[k]).map(k=>m[k]);if(N.text.trim())on.push('Note');return on;
+}
+
+function moreBlock(stop){
+  const kind=stop==='pickup'?'handover':'recipient';const P=S[kind];
+  const ek=kind==='handover'?['hname','hphone']:['rname','rphone'];
+  const key='more-'+stop;const errs=bad(ek[0])||bad(ek[1]);
+  if(!ui.expanded[key]&&!errs){
+    const parts=[];if(P.mode==='other')parts.push((kind==='handover'?'Handed by ':'Receiver: ')+(P.name||'someone else'));parts.push(...notesSummary(stop));
+    return `<div class="sub-row"><button class="link sm" data-a="toggle" data-v="${key}">${parts.length?esc(parts.join(' · '))+' · Edit':(stop==='pickup'?'＋ Who hands it over or instructions':(isBuy()?'＋ Delivery instructions':'＋ Recipient or instructions'))}</button>${parts.length?'':'<span class="opt">Optional</span>'}</div>`;
+  }
+  return personBlock(kind,kind==='handover'?'Handed by':'Receiver')+notesOpen(stop)+`<div class="sub-row"><button class="link sm" data-a="toggle" data-v="${key}">Done</button></div>`;
+}
+
+function storeBlock(){
+  const st=S.store;
+  const title=st.mode==='any'?'Any nearby store':st.mode==='specific'&&st.name?st.name+(st.loc?' · '+st.loc.line.split(',')[0]:''):'Select store';
+  const line=st.mode==='any'?'The Butler picks the closest one':st.loc?st.loc.line:'Name or location';
+  if(ui.concept==='B')return `<button class="navrow ${bad('store')?'bad':''}" style="margin:0 0 8px;font-weight:500" data-a="sheet" data-v="store"><span style="flex:0;color:var(--g7)">${IC.store}</span><span><small style="display:block;font-size:12px;color:var(--g6)">Buy from</small><b style="font-weight:600">${esc(title)}</b></span>›</button>${bad('store')?E('store','Choose a store.'):''}`;
+  return `<div class="stopwrap"><button class="stop ${bad('store')?'bad':''}" data-a="sheet" data-v="store"><i class="dot"></i><span class="tx"><small>Buy from</small><b class="${st.mode?'':'ph'}">${esc(title)}</b><span class="ln">${esc(line)}</span></span><span class="chev">›</span></button>${bad('store')?'<div class="sub">'+E('store','Choose a store, or let the Butler pick one.')+'</div>':''}</div>`;
+}
+
+function stopBtn(which){
+  const a=which==='pickup'?S.pickup:S.dropoff;
+  const lab=which==='pickup'?'Pick up from':'Deliver to';
+  const k=which;
+  return `<button class="stop ${bad(k)||(k==='pickup'&&bad('same'))?'bad':''}" data-a="addr" data-v="${which}"><i class="dot ${which==='dropoff'?'sq':''}"></i><span class="tx"><small>${lab}</small>${a?`<b>${esc(a.name)}</b><span class="ln">${esc(a.line)}</span>`:`<b class="ph">Select ${which==='pickup'?'pickup':'drop-off'} address</b>`}</span><span class="chev">›</span></button>`;
+}
+
+function recentChips(){
+  if(!ui.returning||S.pickup||isBuy())return '';
+  return `<div class="sub" style="padding-top:0"><div class="sub-row"><span class="k">Recent</span>${['work','home'].map(id=>{const a=SAVED.find(x=>x.id===id);return `<button class="mini" data-a="pick" data-v="pickup:${id}">${a.name}</button>`}).join('')}</div></div>`;
+}
+
+function secRoute(){
+  const f=fee();
+  if(isBuy()&&ui.concept==='B'){const d=S.dropoff;const open=ui.expanded['more-dropoff'];
+    return `<div class="sec" id="sec-route">${storeBlock()}
+      <button class="navrow" style="margin:0 0 8px;font-weight:500" data-a="addr" data-v="dropoff"><span style="flex:0;color:var(--g7)">${IC.pin}</span><span><small style="display:block;font-size:12px;color:var(--g6)">Deliver to</small><b style="font-weight:600">${d?esc(d.name)+' · '+esc(d.line.split(',')[1]?.trim()||d.line):'Select address'}</b></span>›</button>
+      ${open?`<div class="route" style="padding:4px 12px 12px">${moreBlock('dropoff')}</div>`:`<button class="navrow" style="margin:0" data-a="toggle" data-v="more-dropoff"><span>＋ Delivery instructions <span class="opt">(optional)</span></span></button>`}
+    </div>`;}
+  return `<div class="sec" id="sec-route">
+    <div class="sec-h"><span>${isBuy()?'Buy from & deliver to':'Pickup & drop-off'}</span><span class="sp"></span>${f?`<span class="fee-pill">Delivery ${f.from?'from ':''}${fmt(f.v)}</span>`:''}</div>
+    <div class="route">
+      ${isBuy()?storeBlock():`<div class="stopwrap">${stopBtn('pickup')}${recentChips()}
+        <div class="sub">${E('pickup','Choose where to pick it up.')}${E('same','Pickup and drop-off are the same address.')}${moreBlock('pickup')}</div></div>`}
+      <div class="stopwrap">${stopBtn('dropoff')}
+        <div class="sub">${E('dropoff','Choose where to deliver.')}${moreBlock('dropoff')}</div></div>
+    </div>
+  </div>`;
+}
+
+function secWhen(){
+  return `<div class="sec" id="sec-when">
+    <div class="sec-h"><span>Delivery time</span></div>
+    <div class="seg2"><button class="chip ${S.time.mode==='now'?'on':''}" data-a="now">${isBuy()&&ui.concept==='B'?'⚡ ':''}Now<small>35–60 minutes</small></button>
+      <button class="chip ${S.time.mode==='schedule'?'on':''}" data-a="sheet" data-v="schedule">Schedule<small>${S.time.mode==='schedule'&&S.time.slot?esc(timeLabel()):'Choose a time'}</small></button></div>
+    ${E('slot','Pick a delivery time.')}
+  </div>`;
+}
+
+function totalNow(){const f=fee();return f?f.v+S.tip:null}
+
+function contactLine(stop){
+  const C=S.contact[stop];const key='c-'+stop;const ek=stop==='pickup'?'cpick':'cdrop';
+  const label=stop==='pickup'?'Person at pickup':'Recipient';
+  if(!ui.expanded[key]&&!bad(ek))
+    return `<div class="sub-row"><span class="k">${label}</span><span style="flex:1">${esc(C.name)} · ${esc(C.phone)}</span><button class="link sm" data-a="toggle" data-v="${key}">Edit</button></div>`;
+  return `<div class="fields"><span class="lbl2">${label} · the driver calls this person${stop==='pickup'?' at pickup':' on arrival'}</span>
+    <input class="inp" data-f="contact.${stop}.name" value="${esc(C.name)}" placeholder="Name">
+    <input class="inp ${bad(ek)?'bad':''}" data-f="contact.${stop}.phone" value="${esc(C.phone)}" inputmode="tel" placeholder="Phone · +961">
+    ${E(ek,'Add a phone number so the driver can reach them.')}
+    <span>${C.name!==ME.name?`<button class="link sm" data-a="useMe" data-v="${stop}">Use my details</button> · `:''}<button class="link sm" data-a="toggle" data-v="${key}">Done</button></span></div>`;
+}
+function stopNotes(stop){
+  const key='n-'+stop,N=S.notes[stop];const on=notesSummary(stop);
+  if(!ui.expanded[key])return `<div class="sub-row"><button class="link sm" data-a="toggle" data-v="${key}">${on.length?'Instructions: '+esc(on.join(', '))+' · Edit':'＋ Instructions for driver'}</button>${on.length?'':'<span class="opt">Optional</span>'}</div>`;
+  const opts=stop==='pickup'?[['call','Call me on arrival'],['ring',"Don't ring the doorbell"]]:[['door','Leave at door'],['call','Call me on arrival'],['ring',"Don't ring the doorbell"]];
+  return `<div class="sub-row">${opts.map(o=>`<button class="mini ${N[o[0]]?'on':''}" data-a="note" data-v="${stop}:${o[0]}">${o[1]}</button>`).join('')}</div>
+    <div class="fields"><input class="inp" data-f="notes.${stop}.text" value="${esc(N.text)}" placeholder="${stop==='pickup'?'e.g. Ask for Rami at reception':'e.g. 3rd floor, door on the left'}"><button class="link sm" data-a="toggle" data-v="${key}">Done</button></div>`;
+}
+function mapPreview(){
+  if(!S.pickup||!S.dropoff||S.pickup.id===S.dropoff.id)return '';
+  const f=fee();const d=DIST[[S.pickup.id,S.dropoff.id].sort().join()]||'~5 km · ~20 min';
+  return `<div class="mapprev" aria-label="Route preview"><svg viewBox="0 0 358 120" preserveAspectRatio="none"><path d="M60 82 C 140 20, 220 110, 296 40" fill="none" stroke="#141414" stroke-width="2.5" stroke-dasharray="6 5"/><circle cx="60" cy="82" r="8" fill="#141414"/><rect x="288" y="32" width="16" height="16" rx="3" fill="#8f8f8f"/><text x="60" y="108" font-size="11" text-anchor="middle" fill="#474747">${esc(S.pickup.name)}</text><text x="296" y="24" font-size="11" text-anchor="middle" fill="#474747">${esc(S.dropoff.name)}</text></svg>
+    <div class="mp-f"><span>${d}</span><b>Est. delivery fee ${f?fmt(f.v):'—'}</b></div></div>`;
+}
+function secWhere(){
+  const both=S.pickup&&S.dropoff;
+  return `<div class="sec" id="sec-route">
+    <div class="route" style="position:relative">
+      <div class="stopwrap">${stopBtn('pickup')}${recentChips()}<div class="sub">${E('pickup','Choose where to pick it up.')}${E('same','Pickup and drop-off are the same address.')}${S.pickup?contactLine('pickup')+stopNotes('pickup'):''}</div></div>
+      <div class="stopwrap" style="position:relative">${both?`<button class="swap" data-a="swap" aria-label="Swap pickup and drop-off" title="Swap pickup and drop-off">⇅</button>`:''}${stopBtn('dropoff')}<div class="sub">${E('dropoff','Choose where to deliver.')}${S.dropoff?contactLine('dropoff')+stopNotes('dropoff'):''}</div></div>
+    </div>
+    ${mapPreview()}
+  </div>`;
+}
+function bulkyWarn(){
+  const t=S.item.desc.toLowerCase();const hit=['fridge','sofa','couch','tv ','television','washing machine','mattress','bike','bicycle','furniture','table','desk chair'].find(w=>t.includes(w.trim()));
+  return hit?`<div class="warn">"${esc(hit.trim())}" may not fit on a motorbike (max 10 kg). The Butler can't carry large or heavy items.</div>`:'';
+}
+function secItemDeliver(){
+  return `<div class="sec" id="sec-what">
+    <textarea class="inp ${bad('desc')?'bad':''}" rows="3" data-f="item.desc" placeholder="e.g. Black laptop charger, in a Toters bag at reception">${esc(S.item.desc)}</textarea>
+    ${E('desc','Tell the driver what to pick up.')}
+    <div class="hint">Say <b>what it is</b>, <b>how to recognise it</b> and <b>who has it</b>.<br>e.g. "House keys on a red keychain, with the building guard" · "Signed contract in a brown envelope, 2 pages"</div>
+    ${bulkyWarn()}
+    <div class="limits">Must fit on a motorbike <span>max 10 kg</span><span>same city</span><button class="link sm" data-a="sheet" data-v="limits">Details</button></div>
+    <div style="margin-top:10px">${S.item.photo?`<span class="mini on">Photo added ✓</span> <button class="link sm" data-a="photo">Remove</button>`:`<button class="link sm" data-a="photo">＋ Add photo</button> <span class="opt">Optional</span>`}</div>
+  </div>`;
+}
+function reviewDeliver(){
+  const f=fee();
+  const c=st=>`${esc(S.contact[st].name)} · ${esc(S.contact[st].phone)}`;
+  const tipPart=(S.tip||ui.expanded.tip)
+    ?`<div class="sec-h" style="margin:14px 0 6px"><span>Driver tip</span><span class="opt">Optional</span></div><div class="chips">${TIPS.map(t=>`<button class="chip ${S.tip===t?'on':''}" data-a="tip" data-v="${t}">${t?'+'+fmt(t).replace('LBP ',''):'No tip'}</button>`).join('')}</div>`
+    :`<button class="link" style="margin-top:14px;display:block" data-a="toggle" data-v="tip">＋ Add driver tip</button>`;
+  const notes=[...notesSummary('pickup'),...notesSummary('dropoff')];
+  return `<div class="card"><div class="list-row"><span class="k">What</span><span class="v">${esc(S.item.desc)||'—'}${S.item.photo||notes.length?`<small>${[S.item.photo?'Photo':'',notes.length?'Instructions added':''].filter(Boolean).join(' · ')}</small>`:''}</span><button class="e" data-a="edit" data-v="what">Edit</button></div>
+    <div class="list-row"><span class="k">Pickup</span><span class="v">${S.pickup?esc(S.pickup.name):'—'}<small>${c('pickup')}</small></span><button class="e" data-a="edit" data-v="route">Edit</button></div>
+    <div class="list-row"><span class="k">Drop-off</span><span class="v">${S.dropoff?esc(S.dropoff.name):'—'}<small>${c('dropoff')}</small></span><button class="e" data-a="edit" data-v="route">Edit</button></div>
+    <div class="list-row"><span class="k">When</span><span class="v">${timeLabel()}</span><button class="e" data-a="edit" data-v="when">Edit</button></div>
+    <div class="list-row"><span class="k">Payment</span><span class="v">${payLabel()}</span><button class="e" data-a="sheet" data-v="pay">Edit</button></div>
+    ${tipPart}</div>
+    <div class="sec" style="margin-top:12px">
+      <div class="sum"><span>Delivery fee</span><span>${f?fmt(f.v):'—'}</span></div>
+      <div class="sum"><span>Driver tip</span><span>${S.tip?fmt(S.tip):'LBP 0'}</span></div>
+      <div class="sum tot"><span>Total</span><span>${f?fmt(f.v+S.tip):'—'}</span></div>
+    </div>`;
+}
+
+function reviewBody(){
+  const from=S.store.mode==='any'?'Any nearby store':esc(S.store.name)||'—';
+  const f=fee();const card=S.pay!=='cash';
+  return `<div class="card"><div class="list-row"><span style="color:var(--g6)">${IC.bag}</span><span class="v"><b style="font-weight:600">Items</b><small>${esc(reqShort())||'—'}</small></span><button class="e" style="color:var(--green)" data-a="edit" data-v="what">Edit</button></div>
+    <div class="list-row"><span style="color:var(--g6)">${IC.pin}</span><span class="v"><b style="font-weight:600">Delivery</b><small>${from} → ${S.dropoff?esc(S.dropoff.name):'—'} · ${S.time.mode==='now'?'Now':esc(timeLabel())}</small></span><button class="e" style="color:var(--green)" data-a="edit" data-v="route">Edit</button></div></div>
+    <div class="sec" id="sec-budget" style="margin-top:14px">
+      <div class="sec-h" style="margin-bottom:6px"><span>Estimated item cost</span><span style="color:var(--g6)">${IC.info}</span><span class="sp"></span>${card?'':'<span class="opt">Optional</span>'}</div>
+      <div style="position:relative"><span style="position:absolute;left:12px;top:50%;transform:translateY(-50%);font-weight:700">LBP</span>
+      <input class="inp ${bad('budget')?'bad':''}" style="padding-left:50px;font-size:17px;font-weight:700" inputmode="numeric" data-f="maxBudget" value="${S.max?Number(S.max).toLocaleString('en-US'):''}" placeholder="1,500,000"></div>
+      ${E('budget','Set an estimated item cost, so we can place a temporary hold.')}
+      <div class="help" style="margin-top:6px">Your best guess. The Butler confirms real prices at the store.</div>
+      <button class="tolrow ${S.tol?'on':'off'}" style="margin-top:12px" data-a="tol"><span class="ck" style="${S.tol?'':'background:#fff'}">${S.tol?'✓':''}</span><span style="flex:1">Allow up to 20% extra <span class="opt">(optional)</span></span><span style="color:var(--g6)">${IC.info}</span></button>
+      <div class="help">${S.tol?'If prices are a bit higher, the Butler buys without asking, up to the max below.':'Leave unticked to approve any higher price yourself.'}</div>
+    </div>
+    ${card?`<div class="route" style="padding:4px 12px;margin-top:4px">
+      <div class="sum" style="font-size:13px;padding:6px 0"><span>Estimated item cost</span><span>${S.max?fmt(S.max):'—'}</span></div>
+      <div class="sum" style="font-size:13px;padding:6px 0"><span>Max authorized item cost${S.tol?' <span class="opt">(+20%)</span>':''}</span><span>${S.max?fmt(maxAuth()):'—'}</span></div>
+      <div class="sum" style="font-size:13px;padding:6px 0;border-bottom:1px solid var(--g2)"><span>Delivery fee</span><span>${f?fmt(f.v):'—'}</span></div>
+      <div class="sum" style="font-weight:800;font-size:15px;padding:9px 0 6px"><span>Temporary card hold</span><span>${S.max&&f?fmt(holdAmount()):'—'}</span></div>
+    </div>
+    <div class="help" style="margin-top:8px">You'll only pay the actual purchase cost and applicable fees. The rest of the hold is released after delivery.</div>`
+    :`<div class="sum" style="font-size:13px"><span>Delivery fee</span><span>${f?fmt(f.v):'—'}</span></div><div class="note-box">Pay the driver in cash: the actual purchase cost + the delivery fee.</div>`}
+    <div class="sec-h" style="margin:16px 0 6px"><span>Payment method</span></div>
+    <button class="navrow" data-a="sheet" data-v="pay" style="margin:0;font-weight:500"><span style="color:var(--g6);flex:0">${IC.card}</span><span>${payLabel()}</span><span style="flex:0;color:var(--green);font-weight:600;font-size:13px">Change</span></button>`;
+}
+function summaryRows(){
+  const what=isBuy()?itemsFilled().map(i=>`${i.qty} × ${esc(i.name)}`).join(', ')||'—':`${esc(S.item.desc)||'—'}`;
+  const from=isBuy()?(S.store.mode==='any'?'Any nearby store':esc(S.store.name)||'—'):(S.pickup?esc(S.pickup.name):'—');
+  return `<div class="sec"><div class="list-row"><span class="k">${isBuy()?'Items':'What'}</span><span class="v">${what}</span></div>
+    <div class="list-row"><span class="k">Delivery</span><span class="v">${from} → ${S.dropoff?esc(S.dropoff.name):'—'}</span></div>
+    <div class="list-row"><span class="k">When</span><span class="v">${timeLabel()}</span></div></div>`;
+}
+
+/* ================= screens ================= */
+const SCREENS={
+  home(){
+    const cat=(e,t,on,badge)=>`<div class="hcat ${on?'on':''}"><div class="hcat-i">${e}${badge?`<span class="hbadge">${badge}</span>`:''}</div><span>${t}</span></div>`;
+    const tile=(svc,title,sub,ico)=>`<button class="htile" data-a="start" data-v="${svc}"><span class="htile-i">${ico}</span><span class="htile-t"><b>${title}</b><span>${sub}</span></span><span class="htile-go">›</span></button>`;
+    return {body:`<div class="homeband"><div class="loc">Deliver to <b>Makan</b> ⌄</div><div class="search">🔍&nbsp; Search stores, items & more</div></div>
+      <div class="hcats">${cat('🍔','Food')}${cat('🛒','Groceries')}${cat('💊','Pharmacy')}${cat('🛍️','Shops')}${cat('🛵','Butler',true,'New')}</div>
+      <div class="hsec"><div class="hsec-h">Butler <span>· anything, delivered</span></div>
+        <button class="hlimits" data-a="sheet" data-v="limits">Fits on a motorbike · max 10 kg · same city <b>ⓘ</b></button>
+        ${tile('deliver','Deliver your stuff','Forgot your charger at home? We pick it up and bring it to you.',IC.truck)}
+        ${tile('buy','Buy something','Tell us what you need and where. Your Butler buys it for you.',IC.bag)}
+      </div>
+      <div class="hsec"><div class="hsec-h">Recent requests</div>
+        <div class="hrecent"><span class="htile-i sm">${IC.bag}</span><span class="htile-t"><b>Oil filter, engine oil</b><span>AutoZone → Makan · Delivered</span></span><button class="hagain" data-a="start" data-v="buy">Order again</button></div>
+      </div>`,
+      header:'', footer:`<div class="tabbar"><span>Home</span><span>Search</span><b>Butler</b><span>Orders</span><span>Account</span></div>`,noFt:true};
+  },
+  request(){
+    return {header:hd(isBuy()?'Buy something':'Deliver your stuff',{right:limitsBtn}),
+      body:(isBuy()?secWhatBuy(false):secWhatDeliver(false))+'<div class="divider"></div>'+secRoute()+secWhen(),
+      footer:ctaFooter('Continue')};
+  },
+  where(){
+    return {header:hd('Deliver your stuff',{right:limitsBtn})+progress(1),
+      body:`<div class="big">Pickup & drop-off</div>`+secWhere(),footer:ctaFooter('Continue')};
+  },
+  what(){
+    if(!isBuy())return {header:hd('Deliver your stuff',{right:limitsBtn})+progress(2),
+      body:`<div class="big">What are we picking up?</div>`+secItemDeliver()+'<div class="divider" style="margin-top:18px"></div>'+secWhen(),footer:ctaFooter('Continue')};
+    return {header:hd('Butler · Buy something')+progress(1),
+      body:`<div class="big">What do you need?</div>`+secReqBuy(),footer:`<div class="ft"><button class="cta" data-a="next">${ui.returnTo?'Save & back to review':'Continue'}</button></div>`};
+  },
+  wherewhen(){
+    return {header:hd(isBuy()?'Butler · Buy something':'Deliver your stuff',{right:limitsBtn})+progress(2),
+      body:`<div class="big">Where & when?</div>`+secRoute()+secWhen(),footer:ctaFooter('Continue')};
+  },
+  checkout(){
+    const B=ui.concept==='B';
+    return {header:hd(isBuy()?'Butler · Buy something':'Deliver your stuff')+(B?progress(3):''),
+      body:`<div class="big">${isBuy()?'Review & authorize':'Review order'}</div>`+(isBuy()?reviewBody():reviewDeliver()),
+      footer:placeFooter()};
+  },
+  compose(){
+    const rep=ui.returning?`<div class="repeat"><span class="v"><b>Repeat last request</b><small>${isBuy()?'1× Car oil filter · AutoZone → Makan':'Laptop charger · Small · Work → Makan'}</small></span><button class="mini-btn" data-a="repeat">Repeat</button>${tagNew()}</div>`:'';
+    const tip=S.tip?'+'+fmt(S.tip):'No tip';
+    return {header:hd(isBuy()?'Buy something':'Deliver your stuff',{right:limitsBtn}),
+      body:rep+(isBuy()?secWhatBuy(true):secWhatDeliver(true))+secRoute()+secWhen()+
+        `<div class="sec" id="sec-pay"><button class="strip" data-a="sheet" data-v="pay"><span class="k">Pay with</span><span class="v">${payLabel()}</span><span class="chev">›</span></button>
+         <button class="strip" data-a="sheet" data-v="tip"><span class="k">Tip</span><span class="v">${tip}</span><span class="chev">›</span></button></div>`+
+        (isBuy()?`<div class="help">${tagAs()} Item cost is paid separately, at the receipt price.</div>`:''),
+      footer:placeFooter(true)};
+  },
+  placed(){
+    return {header:hd('Order placed',{back:false}),
+      body:`<div style="text-align:center;margin:28px 0 18px"><div style="width:64px;height:64px;border-radius:50%;border:2px solid var(--g9);display:grid;place-items:center;margin:0 auto 10px;font-size:28px">✓</div>
+        <b style="font-size:18px">Your Butler is on it</b><div class="muted" style="font-size:13px">${S.time.mode==='now'?'Arriving in 35–60 min':timeLabel()}</div></div>`+summaryRows()+
+        (isBuy()?`<div class="help">${tagAs()} You'll see the receipt photo here before paying for the items.</div>`:''),
+      footer:`<div class="ft"><button class="cta" data-a="noop">Track order</button><button class="cta sec" data-a="restart">Start a new request</button></div>`};
+  },
+};
+function progress(n){const L=isBuy()?['Items','Delivery','Authorize']:['Places','Item & time','Review'];return `<div class="progress">${[1,2,3].map(i=>`<i class="${i<=n?'on':''}"></i>`).join('')}</div><div class="plabel">Step ${n} of 3 · <b>${L[n-1]}</b></div>`}
+function ctaFooter(label){
+  const f=fee();
+  const lbl=ui.returnTo?(isBuy()?'Save & back to review':'Save & back to checkout'):label;
+  return `<div class="ft">${f?`<div class="ft-price"><span>Delivery${isBuy()?' fee':''} ${f.from?'from':''}</span><b>${fmt(f.v)}</b></div>`:''}<button class="cta" data-a="next">${lbl}</button></div>`;
+}
+function placeFooter(compact){
+  const t=totalNow();
+  if(isBuy())return S.pay!=='cash'?`<div class="ft"><button class="cta" data-a="place">${S.max&&t?'Authorize '+fmt(holdAmount())+' & place request':'Authorize & place request'}</button><div class="help" style="text-align:center;margin-top:6px">Not a charge · you pay only the actual cost</div></div>`:`<div class="ft"><div class="ft-price"><span>Delivery fee + actual item cost</span><b>${t?fmt(t)+' + items':'—'}</b></div><button class="cta" data-a="place">Place order</button></div>`;
+  return `<div class="ft"><div class="ft-price"><span>Total payment</span><b>${t?fmt(t):'—'}</b></div><button class="cta" data-a="place">Place order</button></div>`;
+}
+
+/* ================= sheets ================= */
+function sheetHTML(){
+  const sh=ui.sheet;if(!sh)return '';
+  let h='',b='',f='';
+  if(sh.type==='limits'){
+    h='Delivery limits';
+    b=[['Must fit on the back of a motorbike'],['Maximum weight of 10 kg'],['Has to be found within your city']].map(x=>`<div class="lim"><i></i>${x[0]}</div>`).join('');
+    f=`<button class="cta" data-a="close">Got it</button>`;
+  }
+  if(sh.type==='addr'){
+    const ctx=sh.v;
+    h=ctx==='pickup'?'Where should we pick it up?':ctx==='store'?'Where is the store?':'Where should we deliver it?';
+    const rec=ui.returning&&ctx==='pickup'?`<div class="sec-h" style="margin:4px 0 2px;font-size:12.5px;color:var(--g6)">Recent</div>${['work','home'].map(id=>row(SAVED.find(a=>a.id===id))).join('')}`:'';
+    function row(a){return `<button class="list-row" data-a="pick" data-v="${ctx}:${a.id}"><span class="v"><b style="font-weight:600">${a.name}</b><small>${a.line}</small></span></button>`}
+    b=`<input class="inp" placeholder="Search for an address" data-f="__search">
+      <button class="list-row" data-a="pick" data-v="${ctx}:pin"><span class="v"><b style="font-weight:600">＋ Add new address</b><small>Drop a pin on the map (demo picks a pinned spot)</small></span></button>
+      ${rec}<div class="sec-h" style="margin:8px 0 2px;font-size:12.5px;color:var(--g6)">Saved addresses</div>${SAVED.map(row).join('')}`;
+  }
+  if(sh.type==='schedule'){
+    const d=ui.draft||{day:S.time.day||'today',slot:S.time.slot};
+    h='Schedule your order<small>Choose when you\'d like it delivered</small>';
+    b=`<div class="chips" style="display:grid;grid-template-columns:repeat(3,1fr)">${DAYS.map(x=>`<button class="chip ${d.day===x.k?'on':''}" data-a="dday" data-v="${x.k}">${x.t}<small>${x.d}</small></button>`).join('')}</div>
+      <div class="help" style="margin:10px 0 6px">${d.day==='today'?'Next available slot first':'Opening hours only'}</div>
+      ${slotsFor(d.day).map(s=>`<button class="slot ${d.slot===s?'on':''}" data-a="dslot" data-v="${s}"><span>${s}</span></button>`).join('')}`;
+    f=`<div class="seg2"><button class="cta sec" style="margin:0" data-a="close">Cancel</button><button class="cta" data-a="dconfirm">Confirm</button></div>`;
+  }
+  if(sh.type==='pay'){
+    h='Payment method';
+    b=Object.entries(CARDS).map(p=>`<button class="slot ${S.pay===p[0]?'on':''}" data-a="paym" data-v="${p[0]}"><span>${p[1]}</span></button>`).join('')+`<button class="link" data-a="noop">＋ Add a card</button>
+      <div class="sec-h" style="margin-top:16px"><span>Toters Cash</span></div>
+      <div class="strip"><span class="v">LBP balance · LBP 0</span><button class="link sm" data-a="noop">Top up</button></div>
+      <div class="strip"><span class="v">USD balance · USD 0.00</span><button class="link sm" data-a="noop">Top up</button></div>`;
+  }
+  if(sh.type==='tip'){
+    h='Driver tip';
+    b=`<div class="sec-h"><span>Driver tip</span><span class="opt">Optional</span></div><div class="chips">${TIPS.map(t=>`<button class="chip ${S.tip===t?'on':''}" data-a="tip" data-v="${t}">${t?'+'+fmt(t).replace('LBP ',''):'No tip'}</button>`).join('')}</div>
+`;
+    f=`<button class="cta" data-a="close">Done</button>`;
+  }
+  if(sh.type==='subs'){
+    h='If an item isn\'t available';
+    b=SUBS.map(s=>`<button class="slot ${S.subs===s.k?'on':''}" data-a="subs" data-v="${s.k}"><span>${s.t}</span></button>`).join('');
+  }
+  if(sh.type==='store'){
+    h='Buy from';
+    const typed=S.store.mode==='specific'&&!S.store.loc&&S.store.name.trim();
+    b=`<input class="inp" data-f="store.name" value="${esc(S.store.mode==='specific'?S.store.name:'')}" placeholder="Search store name or area">
+      ${STORES.map(x=>`<button class="list-row" data-a="store" data-v="${x.id}"><span class="v"><b style="font-weight:600">${x.name}</b><small>${x.line}</small></span></button>`).join('')}
+      <button class="list-row" data-a="store" data-v="any"><span class="v"><b style="font-weight:600">Any nearby store</b><small>The Butler picks the closest one that has it</small></span></button>`;
+    f=typed?`<button class="cta" data-a="close">Use "${esc(S.store.name)}"</button>`:'';
+  }
+  if(sh.type==='review'){
+    const what=isBuy()?itemsFilled().map(i=>`${i.qty}× ${esc(i.name)}`).join(', '):esc(S.item.desc);
+    const from=isBuy()?(S.store.mode==='any'?'Any nearby store':esc(S.store.name)):esc(S.pickup?.name);
+    h='Review your order';
+    b=`<div class="list-row"><span class="k">When</span><span class="v">${timeLabel()}</span></div>
+      <div class="list-row"><span class="k">What</span><span class="v">${what}</span></div>
+      <div class="list-row"><span class="k">Route</span><span class="v">${from} → ${esc(S.dropoff?.name)}<small>Receiver: ${S.recipient.mode==='me'?'Me':esc(S.recipient.name)}</small></span></div>
+      <div class="list-row"><span class="k">Payment</span><span class="v">${payLabel()}</span></div>
+      <div class="list-row"><span class="k">Total</span><span class="v"><b>${isBuy()&&S.pay!=='cash'?'Hold '+fmt(holdAmount()):fmt(totalNow())+(isBuy()?' + items':'')}</b>${isBuy()?'<small>You pay only the actual item cost</small>':''}</span></div>
+      <div class="help">Places automatically when the timer ends.</div>`;
+    const pct=((6-ui.count)/6*100).toFixed(0);
+    f=`<button class="cta cd" data-a="confirm"><i class="bar" style="width:${pct}%"></i><span>All good (00:0${ui.count})</span></button><button class="cta sec" data-a="modify">Modify</button>`;
+  }
+  return `<div class="shade" data-a="${sh.type==='review'?'modify':'close'}"></div><div class="sheet"><div class="grab"></div><div class="sh-h">${h}</div><div class="sh-b">${b}</div>${f?`<div class="sh-f">${f}</div>`:'<div style="height:22px"></div>'}</div>`;
+}
+
+
+/* ================= tracking & price approval (proposed) ================= */
+const TL=['Placed','At store','Price OK','On the way','Delivered'];
+function trackData(over){
+  const base={store:'AutoZone, Dora',dropoff:'Makan',fee:490000,tip:0,budget:null,phase:'tostore',push:false,sheet:null,
+    items:[{name:'Oil filter · Toyota 2016',qty:1,unit:450000},{name:'Engine oil · 5W-30, 4L',qty:1,unit:980000}],pay:'visa'};
+  return Object.assign(base,over||{});
+}
+function mainTrack(){
+  const f=fee();
+  return trackData({store:S.store.mode==='any'?'a nearby store':S.store.name+(S.store.loc?', '+S.store.loc.line.split(',')[0]:''),dropoff:S.dropoff?.name||'',
+    fee:f?f.v:0,tip:S.tip,budget:budgetVal()||null,pay:S.pay,phase:ui.trk.phase,push:ui.trk.push,sheet:ui.trk.sheet,
+    items:itemsFilled().map(i=>({name:i.name,qty:i.qty,unit:unitPrice(i.name)}))});
+}
+function itemsTotal(T){return T.items.reduce((a,i)=>a+(i.na&&i.choice!=='alt'?0:(i.choice==='alt'?i.alt.unit:i.unit)*i.qty),0)}
+function needsApproval(T){return !T.budget||itemsTotal(T)>T.budget}
+function priceRows(T,interactive){
+  return T.items.map((it,ix)=>{
+    if(it.na){
+      const chosen=it.choice;
+      return `<div class="irow2"><span><span class="na">${esc(it.name)} × ${it.qty}</span><small>Not available at the store</small>
+        ${chosen==='alt'?`<small>→ Similar: <b style="color:var(--g9)">${esc(it.alt.name)}</b> · ${fmt(it.alt.unit)}</small>`:chosen==='remove'?'<small>→ Removed from the request</small>':
+        `<small>Similar: ${esc(it.alt.name)} · ${fmt(it.alt.unit)}</small><span class="sub-row" style="margin-top:4px"><button class="mini" ${interactive('alt',ix)}>Use similar</button><button class="mini" ${interactive('remove',ix)}>Remove item</button></span>`}</span>
+        <span class="p">${chosen==='alt'?fmt(it.alt.unit*it.qty):chosen==='remove'?'—':''}</span></div>`;
+    }
+    return `<div class="irow2"><span>${esc(it.name)} × ${it.qty}<small>${fmt(it.unit)} each</small></span><span class="p">${fmt(it.unit*it.qty)}</span></div>`;
+  }).join('');
+}
+function totalsRows(T,label){
+  const it=itemsTotal(T);
+  return `<div class="sum" style="margin-top:6px"><span>Items</span><span>${fmt(it)}</span></div>
+    <div class="sum"><span>Delivery fee</span><span>${fmt(T.fee)}</span></div>
+    ${T.tip?`<div class="sum"><span>Driver tip</span><span>${fmt(T.tip)}</span></div>`:''}
+    <div class="sum tot"><span>${label||'New total'}</span><span>${fmt(it+T.fee+T.tip)}</span></div>`;
+}
+function trackScreen(T,act){
+  // act(name,arg) -> attribute string for a button
+  const it=itemsTotal(T),tot=it+T.fee+T.tip;
+  const step={tostore:1,approval:2,reminder:2,unavail:2,noanswer:2,callme:2,within:3,approved:3,onway:4,declined:1}[T.phase];
+  const hero={tostore:`Butler is on the way to ${esc(T.store)}`,approval:'Approve the item price',reminder:'Still waiting for your OK',unavail:'An item isn\'t available',
+    noanswer:'We didn\'t hear back',callme:'The Butler will call you',within:'Bought within your max',approved:'Approved · buying your items',onway:`On the way to ${esc(T.dropoff)}`,declined:'Request cancelled'}[T.phase];
+  const tl=`<div class="tl">${TL.map((x,i)=>`<i class="${i<=step?'on':''}"></i>`).join('')}</div><div class="tl-l">${TL.map(x=>`<span>${x}</span>`).join('')}</div>`;
+  let card='';
+  const approvable=!T.items.some(i=>i.na&&!i.choice);
+  const ask=['approval','reminder','unavail','noanswer'].includes(T.phase);
+  if(T.phase==='tostore'){
+    card=`<div class="acard soft"><div class="acard-h">Prices not confirmed yet</div><div class="muted" style="font-size:13px">${T.budget?`The Butler buys right away if the items cost up to <b>${fmt(T.budget)}</b>. Above that, we ask you first.`:'You set no max, so we\'ll ask you to approve the price before anything is bought.'}</div>
+      ${T.pay==='visa'&&T.budget?`<div class="sum" style="margin-top:8px"><span>Temporary hold on Visa •• 2202</span><span>${fmt(T.budget+T.fee+T.tip)}</span></div>`:''}</div>`;
+  }
+  if(ask){
+    const reason=(T.phase==='unavail'?'One item isn\'t available. Choose what to do, then approve.':!T.budget?'You didn\'t set a max, so we need your OK.':`This is above your max of ${fmt(T.budget)} (by ${fmt(it-T.budget)}).`)+(T.pay==='visa'&&T.budget&&it>T.budget?` Approving raises the hold to ${fmt(tot)}.`:'');
+    card=`${T.phase==='reminder'?`<div class="note-box" style="margin-top:0">Reminder sent · <b>4:58</b> left to answer ${tagAs()}</div>`:''}
+     ${T.phase==='noanswer'?`<div class="note-box" style="margin-top:0">No answer after 10 min. The Butler is holding the items and will call you. ${tagAs()}</div>`:''}
+     <div class="acard"><div class="acard-h">Approve item price ${tagNew('Proposed')}</div>
+      <div class="muted" style="font-size:12.5px">Your Butler found your items at ${esc(T.store)}. ${reason}</div>
+      ${priceRows(T,act)}
+      ${totalsRows(T)}
+      <div class="photo-ph">Photo of shelf price / receipt</div>
+      ${T.phase!=='noanswer'?`<div class="help">Please answer within 10 min ${tagAs()}</div>`:''}
+      <button class="cta ${approvable?'':'off'}" style="margin-top:10px" ${act('approve')}>Approve ${fmt(it+T.fee+T.tip)}</button>
+      ${approvable?'':'<div class="help" style="text-align:center">Choose an option for the unavailable item first.</div>'}
+      <button class="cta sec" ${act('decline')}>Decline</button></div>`;
+  }
+  if(T.phase==='within'){
+    card=`<div class="acard soft"><div class="acard-h">Bought within your max ✓</div><div class="muted" style="font-size:12.5px">${fmt(it)} of your ${fmt(T.budget)} max. No action needed.</div>
+      ${priceRows(T,act)}${totalsRows(T,'Charged')}
+      ${T.pay==='visa'?`<div class="sum"><span>Released from your hold</span><span>${fmt(T.budget+T.fee+T.tip-tot)}</span></div>`:''}<div class="photo-ph">Receipt photo</div></div>`;
+  }
+  if(T.phase==='approved'||T.phase==='onway'){
+    card=`<div class="acard soft"><div class="acard-h">${T.phase==='approved'?'You approved the price':'Items bought'}</div>${priceRows(T,act)}${totalsRows(T,'Total')}<div class="photo-ph">Receipt photo</div></div>`;
+  }
+  if(T.phase==='callme'){
+    card=`<div class="acard soft"><div class="acard-h">We'll call you</div><div class="muted" style="font-size:12.5px">You declined the price but kept the request. The Butler will call you to agree on what to buy. Nothing is bought until then.</div></div>`;
+  }
+  if(T.phase==='declined'){
+    card=`<div class="acard soft"><div class="acard-h">Nothing was bought</div><div class="muted" style="font-size:12.5px">You declined the item price, so the Butler didn't buy anything.</div>
+      ${T.pay==='visa'&&T.budget?`<div class="help">Your temporary hold is released.</div>`:''}
+      <div class="note-box">Delivery fee on a declined request: <b>to be defined with operations</b> ${tagAs()}</div></div>`;
+  }
+  const details=`<div class="list-row"><span class="k">Request</span><span class="v">${T.items.map(i=>`${i.qty} × ${esc(i.name)}`).join('<br>')}<small>${esc(T.store)} → ${esc(T.dropoff)}${T.budget?' · max '+fmt(T.budget):' · no max set'}</small></span></div>`;
+  const push=T.push?`<button class="push" ${act('push')}><div class="app">Toters · now</div><b>${T.phase==='reminder'?'Reminder: your Butler is waiting':T.phase==='unavail'?'An item isn\'t available':'Approve the item price'}</b>${T.phase==='unavail'?'Choose a similar item or remove it.':`Items cost ${fmt(it)}. New total ${fmt(tot)}. Tap to review.`}</button>`:'';
+  const sheet=T.sheet==='decline'?`<div class="shade"></div><div class="sheet"><div class="grab"></div><div class="sh-h">Decline this price?<small>The Butler won't buy these items.</small></div>
+      <div class="sh-b"><div class="note-box" style="margin-top:0">Fee if you cancel now: <b>to be defined with operations</b> ${tagAs()}</div></div>
+      <div class="sh-f"><button class="cta" ${act('declineYes')}>Cancel the request</button><button class="cta sec" ${act('callme')}>Keep request, call me</button><button class="link sm" style="display:block;margin:10px auto 0" ${act('declineNo')}>Back</button></div></div>`:'';
+  return {header:hd(`Order ${ORDER_NO}`,{back:false,sub:'Buy something'}),
+    body:`<div class="hero">${hero}</div>${tl}${card}${details}`,
+    footer:`<div class="ft"><button class="cta sec" style="margin:0" data-a="noop">Chat with your Butler</button></div>`,
+    overlay:push+sheet};
+}
+SCREENS.tracking=()=>trackScreen(mainTrack(),(name,arg)=>`data-a="trk" data-v="${name}${arg!=null?':'+arg:''}"`);
+
+/* scenarios shown separately */
+const IT=[{name:'Oil filter · Toyota 2016',qty:1,unit:450000},{name:'Engine oil · 5W-30, 4L',qty:1,unit:980000}];
+const IT_NA=[{name:'Oil filter · Toyota 2016',qty:1,unit:450000},{name:'Engine oil · 5W-30, 4L',qty:1,unit:980000,na:true,alt:{name:'Total Quartz 5W-30, 4L',unit:1150000}}];
+const SCN={
+  within:{t:'1 · Within your max',note:'Max LBP 1,500,000 → hold LBP 1,990,000. Items cost LBP 1,430,000, so the Butler buys right away. Charged LBP 1,920,000; LBP 70,000 released. No approval needed.',
+    frames:[['Butler heading to store',{budget:1500000}],['Bought within max',{budget:1500000,phase:'within'}],['On the way',{budget:1500000,phase:'onway'}]]},
+  over:{t:'2 · Above your max → approve',note:'Max LBP 1,200,000. Items cost LBP 1,430,000, so the customer gets a push and an approval card; approving raises the hold.',
+    frames:[['Butler heading to store',{budget:1200000}],['Push + approval card',{budget:1200000,phase:'approval',push:true}],['Approved',{budget:1200000,phase:'approved'}],['On the way',{budget:1200000,phase:'onway'}]]},
+  declined:{t:'3 · Declined',note:'The customer declines. They can cancel (hold released), or keep the request and get a call (today\'s manual fallback).',
+    frames:[['Approval card',{budget:1200000,phase:'approval'}],['Decline sheet',{budget:1200000,phase:'approval',sheet:'decline'}],['Cancelled',{budget:1200000,phase:'declined'}]]},
+  unavail:{t:'4 · Item unavailable',note:'The engine oil is out of stock. The Butler suggests a similar one with its price; the customer picks "Use similar" or "Remove item", then approves.',
+    frames:[['Push + choose an option',{budget:1500000,phase:'unavail',push:true,items:IT_NA}],
+      ['Similar chosen',{budget:1500000,phase:'unavail',items:IT_NA.map(x=>x.na?{...x,choice:'alt'}:x)}],
+      ['Approved',{budget:1500000,phase:'approved',items:[IT[0],{name:'Total Quartz 5W-30, 4L',qty:1,unit:1150000}]}]]},
+  noanswer:{t:'5 · No answer',note:'No reply to the first push: a reminder at 5 min, then at 10 min the Butler holds the items and calls (today\'s process). Timings are assumptions.',
+    frames:[['First push',{budget:1200000,phase:'approval',push:true}],['Reminder (5 min)',{budget:1200000,phase:'reminder',push:true}],['No answer (10 min)',{budget:1200000,phase:'noanswer'}]]},
+  cash:{t:'6 · Paying cash, no max',note:'With cash there is no hold, and the max is optional. With no max, every price needs the customer\'s OK.',
+    frames:[['Approval card',{pay:'cash',phase:'approval'}],['Approved',{pay:'cash',phase:'approved'}]]},
+};
+function renderPost(){
+  const el=document.getElementById('post');
+  if(!isBuy()||ui.concept==='B'){el.innerHTML='';return}
+  const sc=SCN[ui.scn];
+  const frames=sc.frames.map(([cap,o],i)=>{
+    const T=trackData(o);const scr=trackScreen(T,()=>`data-a="scnGo" data-v="${i+1}"`);
+    return (i?'<div class="arrow">→</div>':'')+`<div class="col"><div class="cap"><span class="num ghost">${String.fromCharCode(97+i)}</span>${cap}</div>
+      <div class="phone ${ui.scnActive===i?'active':'idle'}" data-scn="${i}">${statusBar()}${scr.header}<div class="body">${scr.body}</div>${scr.footer}${scr.overlay}</div></div>`;
+  }).join('');
+  el.innerHTML=`<h2>After ordering · price approval scenarios ${tagNew('Proposed')}</h2>
+    <p class="s">Proposed operational enhancement. It needs validation with the Toters operations team before any build. Sample request: oil filter + engine oil from AutoZone, Dora → Makan · delivery fee LBP 490,000 · items LBP 1,430,000.</p>
+    <div class="scn-tabs">${Object.entries(SCN).map(([k,v])=>`<button class="${ui.scn===k?'on':''}" data-scn-tab="${k}">${v.t}</button>`).join('')}</div>
+    <div class="scn-note">${sc.note}</div>
+    <div style="overflow-x:auto;padding:6px 2px 16px"><div class="flowrow">${frames}</div></div>`;
+}
+
+
+/* ================= Buy · after placing the request ================= */
+const PRICES={A:[['Oil filter',650000],['Engine oil',450000]],get B(){return S.tol?[['Oil filter',1150000],['Engine oil',950000]]:[['Oil filter',950000],['Engine oil',850000]]},C:[['Oil filter',650000]],R:[['Oil filter',650000],['Mobil 1 5W-30 · 4L',850000]]};
+function postHdr(){return hd(`Order ${ORDER_NO}`)}
+SCREENS.postA=()=>({header:postHdr(),body:`<div class="ctr"><div class="ico g">${IC.basket}</div><h3>Your Butler is shopping</h3><p>Purchasing your items at ${esc(S.store.name||'the store')}.</p></div>
+  <div class="vtl"><div class="d"><i>✓</i>Request confirmed<span class="t">11:50</span></div><div class="d"><i>✓</i>Arrived at store<span class="t">12:05</span></div><div class="c"><i></i>Purchasing items<span class="t">…</span></div><div class="f"><i></i>On the way</div><div class="f"><i></i>Delivered<span class="t">ETA 12:40</span></div></div>
+  <div class="gbox"><b>No action needed</b>All items are available and within your authorized amount. You'll be charged the actual cost once the purchase is complete.</div>`,
+  footer:`<div class="ft"><button class="cta sec" style="margin:0" data-a="goDone" data-v="A">Simulate: purchase done →</button></div>`});
+SCREENS.postB=()=>{
+  const items=PRICES.B,act=items.reduce((a,x)=>a+x[1],0),auth=maxAuth(),add=Math.max(0,act-auth);
+  const back=`<div class="ft"><button class="cta sec" style="margin:0" data-a="bReset">Back to approval</button></div>`;
+  if(S.bState==='declined')return {header:postHdr(),body:`<div class="ctr"><div class="ico w">${IC.alert}</div><h3>Purchase declined</h3><p>The Butler won't buy the items. Your temporary hold is released.</p></div><div class="note-box">Fee when a purchase is declined at the store: <b>to be defined with operations</b> ${tagAs()}</div>`,footer:back};
+  if(S.bState==='noResponse')return {header:postHdr(),body:`<div class="ctr"><div class="ico w">${IC.clock}</div><h3>We didn't hear back</h3><p>The extra ${fmt(add)} wasn't authorized within 10 minutes, so your Butler didn't buy anything above your limit.</p></div>
+    <div class="route" style="padding:4px 12px"><div class="sum" style="font-size:13px;padding:6px 0"><span>Items bought</span><span>None</span></div><div class="sum" style="font-size:13px;padding:6px 0"><span>Temporary hold</span><span>Released</span></div></div>
+    <div class="note-box">Waiting period (10 min) and any fee: <b>to be defined with operations</b> ${tagAs()}</div>`,
+    footer:`<div class="ft"><button class="cta" data-a="noop">Request again</button><button class="cta sec" data-a="bReset">Back to approval</button></div>`};
+  if(S.bState==='cardDeclined')return {header:postHdr(),body:`<div class="ctr"><div class="ico w">${IC.card}</div><h3>Payment didn't go through</h3><p>Your bank declined the extra ${fmt(add)} on ${payLabel()}. The Butler is waiting and won't buy until it's authorized.</p></div>
+    <div class="abox"><span>Still needs authorization</span><span>${fmt(add)}</span></div>
+    <div class="help" style="margin-top:10px">The Butler is waiting at the store · 6:12 left ${tagAs()}</div>`,
+    footer:`<div class="ft"><button class="cta" data-a="sheet" data-v="pay">Use another card</button><button class="cta sec" data-a="bDecline">Decline purchase</button></div>`};
+  return {header:postHdr(),body:`<div class="ctr"><div class="ico w">${IC.alert}</div><h3>Your items cost more than expected</h3><p>Your Butler confirmed the prices at the store.</p></div>
+  ${items.map(x=>`<div class="sum" style="font-size:13px"><span>${x[0]}</span><span>${fmt(x[1])}</span></div>`).join('')}
+  <div style="border-top:1px solid var(--g2);margin:8px 0"></div>
+  <div class="sum" style="font-size:13px;font-weight:600"><span>Actual item cost</span><span>${fmt(act)}</span></div>
+  <div class="sum" style="font-size:13px"><span>Authorized item cost</span><span>${fmt(auth)}</span></div>
+  <div class="abox"><span>Needs your OK</span><span>+ ${fmt(add)}</span></div>
+  <div class="help" style="margin-top:8px">Your card hold goes up by ${fmt(add)}. You still pay only the actual cost.</div>
+  <div class="photo-ph">Photo of the price tags</div>
+  <div class="help" style="margin-top:8px">The Butler waits up to 10 min · 9:41 left. Without your OK, nothing above your limit is bought. ${tagAs()}</div>`,
+  footer:`<div class="ft"><button class="cta" data-a="bAuth">Authorize ${fmt(add)} more</button><button class="cta sec" data-a="bDecline">Decline purchase</button></div>`};
+};
+SCREENS.postC=()=>{
+  if(S.cState==='cancelled')return {header:postHdr(),body:`<div class="ctr"><div class="ico w">${IC.alert}</div><h3>Request cancelled</h3><p>Nothing was bought. Your temporary hold of ${fmt(holdAmount())} is released.</p></div><div class="note-box">Fee for a cancelled request: <b>to be defined with operations</b> ${tagAs()}</div>`,
+    footer:`<div class="ft"><button class="cta sec" style="margin:0" data-a="cReset">Back</button></div>`};
+  const filter=650000,rep=850000,tot=filter+rep,lim=maxAuth();
+  const sheet=S.cState==='ask'?`<div class="shade" data-a="cCancelNo"></div><div class="sheet"><div class="grab"></div><div class="sh-h">Cancel the whole request?<small>The Butler won't buy anything, including the oil filter.</small></div>
+    <div class="sh-b"><div class="help" style="margin:0">Your temporary hold is released. Fee for cancelling now: <b>to be defined with operations</b> ${tagAs()}</div></div>
+    <div class="sh-f"><button class="cta" style="background:#fff;color:var(--err);border:1.5px solid var(--err)" data-a="cCancelYes">Yes, cancel request</button><button class="cta sec" data-a="cCancelNo">Keep my request</button></div></div>`:'';
+  return {header:postHdr(),body:`<div class="big" style="font-size:22px;margin:4px 0 12px">Approve a replacement?</div>
+  <div class="note-box" style="display:flex;gap:10px;border:0;background:#fff1dc;color:var(--g8);margin:0 0 16px;font-size:13px;align-items:flex-start"><span style="color:#d98a00;flex:0 0 auto">${IC.info}</span><span><b>Castrol 5W-30 · 4L is out of stock.</b><br>Your Butler found <b>Mobil 1 5W-30 · 4L</b> at ${esc(S.store.name||'the store')}: same grade, same size.</span></div>
+  <div class="sec-h" style="margin-bottom:4px">Your updated cart</div>
+  <div class="route" style="padding:2px 12px">
+    <div class="irow2"><span>Oil filter · Toyota 2016</span><span class="p">${fmt(filter)}</span></div>
+    <div class="irow2" style="border-bottom:0"><span>Mobil 1 5W-30 · 4L<small>Replacement</small></span><span class="p">${fmt(rep)}</span></div>
+  </div>
+  <div class="photo-ph">Photo of Mobil 1 on the shelf</div>
+  <div class="sum tot" style="margin-top:12px"><span>Items total</span><span>${fmt(tot)}</span></div>
+  <div class="help" style="margin-top:2px">${tot<=lim?`Within your ${fmt(lim)} limit · no extra authorization needed.`:`Above your ${fmt(lim)} limit by ${fmt(tot-lim)} · approving adds this to your hold.`}</div>
+  <div class="help" style="margin-top:12px;display:flex;justify-content:space-between"><span>The Butler is waiting at the store · 9:41 left ${tagAs()}</span><button class="link sm" data-a="noop">Chat</button></div>`,
+  footer:`<div class="ft"><button class="cta" data-a="cApprove">Approve replacement</button>
+    <button class="cta sec" data-a="cWithout">Skip it · buy the oil filter only</button>
+    <button class="link sm quiet" style="display:block;margin:12px auto 0" data-a="cCancelAsk">Cancel the whole request</button></div>`,
+  overlay:sheet};
+};
+SCREENS.done=()=>{
+  const v=S.doneVia,items=PRICES[v],f=fee()?.v||490000,itemsT=items.reduce((a,x)=>a+x[1],0),charged=itemsT+f;
+  const hold=maxAuth()+f+(v==='B'?Math.max(0,PRICES.B.reduce((a,x)=>a+x[1],0)-maxAuth()):0),rel=Math.max(0,hold-charged);
+  return {header:postHdr(),body:`<div class="ctr"><div class="ico g">${IC.check}</div><h3>Order delivered!</h3><p>Your final payment has been processed.</p></div>
+  <div class="sec-h" style="margin-bottom:4px">Purchase breakdown <span class="opt">(via ${v==='A'?'A · within budget':v==='B'?'B · approved extra':v==='R'?'C · replacement approved':'C · without unavailable item'})</span></div>
+  ${items.map(x=>`<div class="sum" style="font-size:13px"><span>${x[0]}</span><span>${fmt(x[1])}</span></div>`).join('')}
+  <div class="sum" style="font-size:13px"><span>Delivery fee</span><span>${fmt(f)}</span></div>
+  <div class="sum tot"><span>Total charged</span><span>${fmt(charged)}</span></div>
+  <div class="gbox" style="display:flex;gap:10px;margin-top:12px"><span style="color:var(--green)">${IC.refresh}</span><span><b style="color:var(--green)">${fmt(rel)} released</b>The unused amount from your authorization has been released to your card.</span></div>
+  <button class="navrow" data-a="noop"><span style="flex:0;color:var(--g6)">${IC.receipt}</span><span>View receipt</span>›</button>`,
+  footer:`<div class="ft"><button class="cta" data-a="restart">Done</button><button class="cta sec" data-a="reorder">Order again</button></div>`};
+};
+function renderAssumptions(){
+  return `<div class="assump"><div class="h">Business assumptions <small style="display:inline">(to be validated with Toters)</small></div>
+   <div class="it">${IC.card}<span><b>Card pre-authorization</b>Temporary hold + partial capture</span></div>
+   <div class="it">${IC.pct}<span><b>Price tolerance</b>e.g. up to 10–30%</span></div>
+   <div class="it">${IC.clock}<span><b>Exception handling</b>Replacement, additional authorization or partial purchase</span></div>
+   <div class="it">${IC.truck}<span><b>Operational policy</b>Butler waiting time and cancellation fees</span></div></div>`;
+}
+
+/* ================= render ================= */
+function render(){
+  // remember focus + scroll
+  const ae=document.activeElement;let foc=null;
+  if(ae&&ae.dataset&&ae.dataset.f){const ph=ae.closest('.phone');foc={k:ph?.dataset.k,f:ae.dataset.f,s:ae.selectionStart,e:ae.selectionEnd,inSheet:!!ae.closest('.sheet')}}
+  const scrolls={};document.querySelectorAll('.phone').forEach(p=>{const b=p.querySelector('.body');if(b)scrolls[p.dataset.k]=b.scrollTop});
+  const stageLeft=document.getElementById('stage').scrollLeft;
+
+  document.documentElement.style.setProperty('--z',ui.z);
+  document.body.classList.toggle('rv',ui.style==='rv');
+  renderTop();
+  document.getElementById('cdesc').innerHTML=CDESC[ui.concept];
+  const fl=flow();let html='';
+  const cols=[];
+  fl.forEach(([k,cap,note,badge],i)=>{
+    R={scr:k,miss:missing(SCOPES[k]||[]),show:!!ui.showErr[k]};
+    const scr=SCREENS[k]();
+    const primary=k!=='home'&&k!=='placed'&&k!=='tracking';
+    const sim=k==='postB'?`<span class="simbar"><button class="simbtn" data-a="bSim" data-v="cardDeclined">Card declined</button><button class="simbtn" data-a="bSim" data-v="noResponse">No response</button><button class="simbtn" data-a="bSim" data-v="reset">↺</button></span>`:k==='tracking'?`<span class="simbar"><button class="simbtn" data-a="trk" data-v="sim">▶ Butler checks prices</button><button class="simbtn" data-a="trk" data-v="next">▶ Next status</button><button class="simbtn" data-a="trk" data-v="reset">↺</button></span>`:'';
+    cols.push(`<div class="col"><div class="cap"><span class="num ${primary||badge?'':'ghost'}">${badge??i}</span>${cap}${note?` <small>(${note})</small>`:''}${sim}</div>
+      <div class="phone ${ui.active===i?'active':'idle'}" data-k="${k}" data-i="${i}">${statusBar()}${scr.header||''}<div class="body">${scr.body}</div>${scr.noFt?scr.footer:(scr.footer||'')}${scr.overlay||''}${ui.sheet&&ui.sheet.k===k?sheetHTML():''}</div></div>`);
+  });
+  const join=a=>a.map((c,i)=>(i?'<div class="arrow">→</div>':'')+c).join('');
+  if(isBuy()&&ui.concept==='B'){html=`<div style="display:flex;flex-direction:column"><div class="groups"><div class="grp"><div class="grp-h">Main journey — <small style="color:var(--g9)">Place a request (3 steps)</small></div><div class="flowrow">${join(cols.slice(0,4))}</div></div><div class="grp"><div class="grp-h">After placing the request — <small style="color:var(--g9)">Possible scenarios</small></div><div class="flowrow">${cols.slice(4).join('')}</div></div></div><div style="margin-top:18px">${renderAssumptions()}</div></div>`}
+  else html=join(cols);
+  document.getElementById('flow').innerHTML=html;
+  document.getElementById('stage').scrollLeft=stageLeft;
+  document.querySelectorAll('.phone').forEach(p=>{const b=p.querySelector('.body');if(b&&scrolls[p.dataset.k]!=null)b.scrollTop=scrolls[p.dataset.k]});
+  if(foc){const el=document.querySelector(`.phone[data-k="${foc.k}"] ${foc.inSheet?'.sheet ':''}[data-f="${foc.f}"]`);if(el){el.focus({preventScroll:true});try{if(ui.caretEnd){el.setSelectionRange(el.value.length,el.value.length)}else el.setSelectionRange(foc.s,foc.e)}catch(e){}}}
+  ui.caretEnd=false;
+  if(ui.scrollTo){const p=document.querySelector(`.phone[data-i="${ui.active}"]`);const el=p?.querySelector('#'+ui.scrollTo);if(el){p.querySelector('.body').scrollTop=Math.max(0,el.offsetTop-12)}ui.scrollTo=null}
+  renderPost();
+  renderDocs();
+}
+
+function renderTop(){
+  const seg=(name,opts,cur)=>`<div class="seg">${opts.map(o=>`<button class="${cur===o[0]?'on':''}" data-ctl="${name}" data-v="${o[0]}">${o[1]}</button>`).join('')}</div>`;
+  document.getElementById('top').innerHTML=`<h1>Toters Butler · revamp</h1>
+    <div class="ctl"><span>Service</span>${seg('service',[['deliver','Deliver your stuff'],['buy','Buy something']],ui.service)}</div>
+    <div class="ctl"><span>User</span>${seg('user',[['new','First Butler order'],['ret','Returning']],ui.returning?'ret':'new')}</div>
+    <div class="ctl"><span>Style</span>${seg('style',[['rv','Toters revamp'],['wf','Wireframe']],ui.style)}</div>
+    <div class="ctl"><span>Zoom</span>${seg('zoom',[['.6','60%'],['.78','78%'],['1','100%']],String(ui.z))}</div>
+    <button class="reset" data-ctl="reset">Reset</button>`;
+}
+
+function goto(i,scrollTo){
+  ui.active=Math.max(0,Math.min(i,flow().length-1));ui.sheet=null;ui.scrollTo=scrollTo||null;render();
+  const col=document.querySelectorAll('.col')[ui.active];const st=document.getElementById('stage');
+  if(col)st.scrollTo({left:Math.max(0,col.offsetLeft-22),behavior:'smooth'});
+}
+const idxOf=k=>flow().findIndex(x=>x[0]===k);
+const endKey=()=>flow().some(x=>x[0]==='postA')?'postA':'placed';
+function stopTimer(){if(ui.timer){clearInterval(ui.timer);ui.timer=null}}
+
+/* ================= events ================= */
+document.addEventListener('click',e=>{
+  const c=e.target.closest('[data-ctl]');
+  if(c){const v=c.dataset.v;
+    if(c.dataset.ctl==='concept'){ui.concept=v;init();ui.active=0}
+    if(c.dataset.ctl==='service'){ui.service=v;init();ui.active=0}
+    if(c.dataset.ctl==='user'){ui.returning=v==='ret';init();ui.active=0}
+    if(c.dataset.ctl==='zoom'){ui.z=parseFloat(v)}
+    if(c.dataset.ctl==='style'){ui.style=v}
+    if(c.dataset.ctl==='reset'){init();ui.active=0}
+    render();document.getElementById('stage').scrollLeft=0;return}
+  const tab=e.target.closest('[data-scn-tab]');if(tab){ui.scn=tab.dataset.scnTab;ui.scnActive=0;renderPost();return}
+  const t=e.target.closest('[data-a]');if(!t)return;
+  if(t.dataset.a==='scnGo'){const n=SCN[ui.scn].frames.length;ui.scnActive=Math.min(+t.dataset.v,n-1);renderPost();
+    const col=document.querySelectorAll('#post .col')[ui.scnActive];col?.parentElement.parentElement.scrollTo({left:Math.max(0,col.offsetLeft-10),behavior:'smooth'});return}
+  if(t.closest('#post'))return;
+  const ph=t.closest('.phone');const k=ph?.dataset.k;const i=ph?+ph.dataset.i:ui.active;
+  if(ph&&i!==ui.active){ui.active=i}
+  const a=t.dataset.a,v=t.dataset.v;
+  const curKey=keyAt(ui.active);
+  switch(a){
+    case 'back':
+      if(ui.returnTo){const r=idxOf(ui.returnTo);ui.returnTo=null;return goto(r)}
+      return goto(ui.active-1);
+    case 'start':
+      if(v!==ui.service){ui.service=v;init()}
+      return goto(1);
+    case 'next':{
+      const miss=missing(SCOPES[curKey]);
+      if(miss.length){ui.showErr[curKey]=true;ui.scrollTo=SEC_OF[miss[0]];render();return}
+      ui.showErr[curKey]=false;
+      if(ui.returnTo){const r=idxOf(ui.returnTo);ui.returnTo=null;return goto(r)}
+      return goto(ui.active+1);}
+    case 'place':{
+      const miss=missing(SCOPES[curKey]);
+      if(miss.length){
+        if(curKey==='checkout'&&miss[0]==='budget'){ui.showErr.checkout=true;ui.scrollTo='sec-budget';render();return}
+        if(curKey==='checkout'){ // jump to the screen that owns the first missing field
+          const sec=SEC_OF[miss[0]];const owner=ui.concept==='A'?'request':(!isBuy()?(sec==='sec-route'?'where':'what'):(sec==='sec-what'?'what':'wherewhen'));
+          ui.showErr[owner]=true;ui.returnTo='checkout';return goto(idxOf(owner),sec)}
+        ui.showErr[curKey]=true;ui.scrollTo=SEC_OF[miss[0]];render();return}
+      ui.sheet={k:curKey,type:'review'};ui.count=6;stopTimer();
+      ui.timer=setInterval(()=>{ui.count--;if(ui.count<=0){stopTimer();goto(idxOf(endKey()))}else render()},1000);
+      render();return;}
+    case 'confirm':stopTimer();return goto(idxOf(endKey()));
+    case 'modify':stopTimer();ui.sheet=null;break;
+    case 'restart':init();return goto(0);
+
+    case 'edit':{
+      let owner=curKey==='checkout'?(ui.concept==='A'?'request':(!isBuy()?(v==='route'?'where':'what'):(v==='what'?'what':'wherewhen'))):curKey;
+      const sec=v==='what'?'sec-what':v==='route'?'sec-route':'sec-when';
+      ui.returnTo='checkout';return goto(idxOf(owner),sec);}
+    case 'sheet':
+      if(v==='schedule')ui.draft={day:S.time.day||'today',slot:S.time.slot};
+      ui.sheet={k:curKey,type:v};break;
+    case 'close':ui.sheet=null;break;
+    case 'addr':ui.sheet={k:curKey,type:'addr',v};break;
+    case 'pick':{const [ctx,id]=v.split(':');const ad=id==='pin'?PINNED:SAVED.find(x=>x.id===id);
+      if(ctx==='store'){S.store.loc=ad;ui.sheet=ui.concept==='C'?{k:curKey,type:'store'}:null}else{S[ctx]=ad;if(S.contact&&(ctx==='pickup'||ctx==='dropoff'))S.contact[ctx]={...(ad.contact||ME)};ui.sheet=null}break;}
+    case 'size':S.item.size=v;break;
+    case 'photo':S.item.photo=!S.item.photo;break;
+    case 'iphoto':S.items[+v].photo=!S.items[+v].photo;break;
+    case 'qty':{const [ix,d]=v.split(':').map(Number);S.items[ix].qty=Math.max(1,Math.min(20,S.items[ix].qty+d));break;}
+    case 'addItem':S.items.push({name:'',qty:1,note:'',photo:false});break;
+    case 'rmItem':S.items.splice(+v,1);break;
+    case 'budget':S.budget=v==='other'?'other':+v;ui.expanded.budget=true;break;
+    case 'subs':S.subs=v;if(ui.sheet?.type==='subs')ui.sheet=null;break;
+    case 'store':if(v==='any'){S.store={mode:'any',name:'',loc:null}}else{const x=STORES.find(z=>z.id===v);S.store={mode:'specific',name:x.name,loc:x}}ui.sheet=null;break;
+    case 'person':{const [kind,mode,name]=v.split(':');const P=S[kind];
+      if(mode==='me'){P.mode='me';ui.expanded['p-'+kind]=false}
+      else if(mode==='saved'){const r=SAVED_RECEIVERS.find(x=>x.name===name);P.mode='other';P.name=r.name;P.phone=r.phone;ui.expanded['p-'+kind]=false}
+      else{P.mode='other';if(SAVED_RECEIVERS.some(r=>r.name===P.name)){P.name='';P.phone=''}}
+      break;}
+    case 'note':{const [stop,key]=v.split(':');S.notes[stop][key]=!S.notes[stop][key];break;}
+    case 'toggle':ui.expanded[v]=!ui.expanded[v];break;
+    case 'now':S.time={mode:'now',day:null,slot:null};break;
+    case 'dday':ui.draft.day=v;ui.draft.slot=null;break;
+    case 'dslot':ui.draft.slot=v;break;
+    case 'dconfirm':if(!ui.draft.slot)return;S.time={mode:'schedule',day:ui.draft.day,slot:ui.draft.slot};ui.sheet=null;break;
+    case 'paym':S.pay=v;ui.sheet=null;if(S.bState==='cardDeclined')S.bState=null;break;
+    case 'tip':S.tip=+v;break;
+    case 'repeat':
+      if(isBuy()){S.items=[{name:'Car oil filter',qty:1,note:'',photo:false}];S.store={mode:'specific',name:'AutoZone',loc:STORES[0]}}
+      else{S.pickup=SAVED[1];S.item={desc:'Laptop charger',size:'S',photo:false}}
+      S.dropoff=SAVED[0];break;
+    case 'swap':{[S.pickup,S.dropoff]=[S.dropoff,S.pickup];[S.contact.pickup,S.contact.dropoff]=[S.contact.dropoff,S.contact.pickup];
+      const a=S.notes.pickup,b=S.notes.dropoff;S.notes.pickup={text:b.text,call:b.call,ring:b.ring};S.notes.dropoff={text:a.text,door:b.door,call:a.call,ring:a.ring};break;}
+    case 'useMe':S.contact[v]={...ME};break;
+    case 'bphoto':S.buyPhoto=!S.buyPhoto;break;
+    case 'var':S.var=+v;break;
+    case 'tol':S.tol=!S.tol;break;
+    case 'reorder':{const keep={req:S.req,store:S.store,max:S.max,tol:S.tol,dropoff:S.dropoff,pay:S.pay};init();Object.assign(S,keep);ui.returnTo=null;return goto(idxOf('checkout'));}
+    case 'goDone':S.doneVia=v;return goto(idxOf('done'));
+    case 'bDecline':S.bState='declined';break;
+    case 'bReset':S.bState=null;break;
+    case 'bAuth':S.doneVia='B';return goto(idxOf('done'));
+    case 'bSim':S.bState=v==='reset'?null:v;ui.active=idxOf('postB');break;
+    case 'cPick':S.cChoice=v;break;
+    case 'cApprove':S.doneVia='R';return goto(idxOf('done'));
+    case 'cWithout':S.doneVia='C';return goto(idxOf('done'));
+    case 'cCancelAsk':S.cState='ask';break;
+    case 'cCancelYes':S.cState='cancelled';break;
+    case 'cCancelNo':S.cState=null;break;
+    case 'cConfirm':if(S.cChoice==='without'){S.doneVia='C';return goto(idxOf('done'))}if(S.cChoice==='replace'){S.doneVia='R';return goto(idxOf('done'))}S.cState='cancelled';break;
+    case 'cReset':S.cState=null;break;
+    case 'noBudget':S.budget=null;S.budgetOther='';ui.expanded.budget=false;break;
+    case 'trk':{
+      ui.active=idxOf('tracking');const [name,arg]=v.split(':');const T=mainTrack();const tr=ui.trk;
+      if(name==='reset'){ui.trk={phase:'tostore',push:false,sheet:null}}
+      if(name==='sim'){if(tr.phase==='tostore'){if(needsApproval(T)){tr.phase='approval';tr.push=true}else{tr.phase='within'}}}
+      if(name==='next'){if(tr.phase==='tostore'){if(needsApproval(T)){tr.phase='approval';tr.push=true}else tr.phase='within'}else if(tr.phase==='approval'){tr.phase='reminder';tr.push=true}else if(tr.phase==='reminder'){tr.phase='noanswer';tr.push=false}else if(['within','approved'].includes(tr.phase)){tr.phase='onway'}}
+      if(name==='push')tr.push=false;
+      if(name==='approve'){tr.phase='approved';tr.push=false}
+      if(name==='decline'){tr.sheet='decline';tr.push=false}
+      if(name==='declineNo')tr.sheet=null;
+      if(name==='declineYes'){tr.sheet=null;tr.phase='declined'}
+      if(name==='callme'){tr.sheet=null;tr.phase='callme'}
+      break;}
+    case 'noop':break;
+  }
+  render();
+});
+document.addEventListener('input',e=>{
+  const f=e.target.dataset.f;if(!f||f==='__search')return;
+  if(f==='store.name'){S.store.mode='specific';S.store.loc=null}
+  if(f==='maxBudget'){S.max=parseInt(e.target.value.replace(/\D/g,''))||0;ui.caretEnd=true;render();return}
+  set(f,e.target.value);render();
+});
+
+/* ================= docs: comparison, trade-offs, buy fixes ================= */
+const COUNTS={
+  deliver:{
+    head:['Current','A · Two-stage','B · Three-stage','C · Adaptive'],
+    rows:[
+      ['Primary screens (excl. entry & done)','2 <small>+ review</small>','2 <small>+ review</small>','3 <small>+ review</small>','1 <small>+ review</small>'],
+      ['Mandatory interactions (happy path)','4','6','7','5'],
+      ['Required manual inputs (typing)','1','1','1','1'],
+      ['Conditional interactions','Schedule +3 · instructions +1–3 · payment +2 · tip +1','Schedule +3 · recipient or instructions +2–4 (folded) · photo +1 · payment +2 · tip +2','same as A','same as A, via sheets/inline'],
+      ['Returning user (repeat a past request)','not supported','6 (recent addresses)','7','2 <small>(Repeat + Place)</small>'],
+      ['Info captured up front','Item text only','Item + size; receiver & handover optional (folded)','same as A','same as A'],
+    ]},
+  buy:{
+    head:['Current','A · Two-stage','B · Three-stage','C · Adaptive'],
+    rows:[
+      ['Primary screens (excl. entry & done)','3 <small>+ review</small>','2 <small>+ review</small>','3 <small>+ review</small>','1 <small>+ review</small>'],
+      ['Mandatory interactions (happy path)','6','5','6','4'],
+      ['Required manual inputs (typing)','2 <small>(item asked twice)</small>','1 <small>(+1 if the store isn\'t in suggestions)</small>','1 <small>(+1)</small>','1 <small>(+1)</small>'],
+      ['Conditional interactions','Schedule +3 · payment +2 · tip +1','Purchase preferences +2–3 (folded) · extra item +2 · photo or details +1–2 · recipient or instructions +2–4 (folded) · schedule +3 · tip +2','same as A','same as A, via sheets/inline'],
+      ['Returning user (repeat a past request)','not supported','5','6','2 <small>(Repeat + Place)</small>'],
+      ['Info captured up front','Item text; store given as a home-style address','Items + quantity, store; budget & if-unavailable optional (folded)','same as A','same as A'],
+    ]},
+};
+function renderDocsDeliver(){
+  const steps=(rows)=>`<table><tr><th style="width:7%">#</th><th>Action</th><th class="n" style="width:11%">Tap</th><th class="n" style="width:11%">Dec.</th><th class="n" style="width:11%">Type</th><th class="n" style="width:13%">Screen</th></tr>${rows.map((r,i)=>`<tr><td>${i+1}</td><td>${r[0]}</td>${r.slice(1).map(x=>`<td class="n">${x?'●':''}</td>`).join('')}</tr>`).join('')}
+    <tr><td></td><td><b>Total</b></td>${[1,2,3,4].map(k=>`<td class="n"><b>${rows.reduce((a,r)=>a+(r[k]?1:0),0)}</b></td>`).join('')}</tr></table>`;
+  const cur=[['Butler home: tap "Deliver your stuff" → Checkout',1,0,0,1],['Delivering From: tap "Select" → address list',1,0,0,1],['Tap a saved address → back to Checkout',1,1,0,1],['Tap "What do you want to send?" and type',1,1,1,0],['Tap "Place order" → Review your order',1,0,0,1],['Auto-confirm after 6 s → order placed',0,0,0,1]];
+  const nw=[['Butler home: tap "Deliver your stuff" → Step 1',1,0,0,1],['Tap "Select pickup address" → address sheet',1,0,0,1],['Tap a saved address → sheet closes, fee appears',1,1,0,1],['Tap "Continue" → Step 2',1,0,0,1],['Tap the description field and type',1,1,1,0],['Tap "Continue" → Step 3',1,0,0,1],['Tap "Place order" → Review your order',1,0,0,1],['Auto-confirm after 6 s → order placed',0,0,0,1]];
+  const ret=[['Butler home: tap "Deliver your stuff" → Step 1',1,0,0,1],['Tap a recent pickup chip ("Work"), fee appears',1,1,0,0],['Tap "Continue" → Step 2',1,0,0,1],['Tap the description field and type',1,1,1,0],['Tap "Continue" → Step 3',1,0,0,1],['Tap "Place order" → Review your order',1,0,0,1],['Auto-confirm after 6 s → order placed',0,0,0,1]];
+  document.getElementById('docs').innerHTML=`
+  <h2>Effort comparison · Deliver your stuff</h2>
+  <p class="s">Counted from the existing Toters screens (FigJam) and this prototype. Happy path: default address as drop-off, saved Visa, "Now", contacts as prefilled. "Decision" = a choice the user must make; defaults don't count.</p>
+  <table>
+   <tr><th>Measure</th><th class="n">Existing Toters</th><th class="n" style="background:#e3f5ee;color:#141414">New · first order</th><th class="n" style="background:#e3f5ee;color:#141414">New · returning user</th></tr>
+   <tr><td>Taps</td><td class="n">5</td><td class="n" style="background:#f0faf6">7</td><td class="n" style="background:#f0faf6">6</td></tr>
+   <tr><td>Mandatory decisions</td><td class="n">2 <small>(pickup, item)</small></td><td class="n" style="background:#f0faf6">2 <small>(pickup, item)</small></td><td class="n" style="background:#f0faf6">2</td></tr>
+   <tr><td>Manual inputs (typing)</td><td class="n">1</td><td class="n" style="background:#f0faf6">1</td><td class="n" style="background:#f0faf6">1</td></tr>
+   <tr><td>Screen / sheet changes</td><td class="n">5</td><td class="n" style="background:#f0faf6">7</td><td class="n" style="background:#f0faf6">5</td></tr>
+   <tr><td>Most decision areas on one screen</td><td class="n">10 <small>(checkout)</small></td><td class="n" style="background:#f0faf6">4</td><td class="n" style="background:#f0faf6">4</td></tr>
+   <tr><td>Driver can reach the person at each stop</td><td class="n">Only the account holder</td><td class="n" style="background:#f0faf6">Prefilled contact per stop, editable</td><td class="n" style="background:#f0faf6">same</td></tr>
+   <tr><td>Fee known before typing the item</td><td class="n">No</td><td class="n" style="background:#f0faf6">Yes</td><td class="n" style="background:#f0faf6">Yes</td></tr>
+  </table>
+  <p class="s" style="margin-top:10px"><b>Honest read:</b> the new flow is <b>+2 taps</b> for a first order and <b>+1 tap</b> for a returning user, because of the two "Continue" taps. What it buys is fewer decisions per screen (4 instead of 10), the fee before the item, and a reachable contact at each stop with zero extra taps. Whether that trade lowers time-on-task and backtracking needs a usability test.</p>
+  <p class="s" style="font-size:12.5px">Dec. = mandatory decision · Type = manual input · Screen = screen or bottom-sheet change.</p>
+
+  <h2>Tap by tap</h2>
+  <div class="cols3" style="grid-template-columns:1fr 1fr 1fr">
+   <div><div class="lab" style="font-weight:700;margin-bottom:6px">Existing Toters</div>${steps(cur)}</div>
+   <div><div class="lab" style="font-weight:700;margin-bottom:6px">New · first order</div>${steps(nw)}</div>
+   <div><div class="lab" style="font-weight:700;margin-bottom:6px">New · returning user</div>${steps(ret)}</div>
+  </div>
+
+  <h2>Optional extras (only when needed)</h2>
+  <table>
+   <tr><th>Extra</th><th class="n">Existing Toters</th><th class="n">New flow</th></tr>
+   <tr><td>Schedule instead of Now</td><td class="n">+4 taps</td><td class="n">+4 taps</td></tr>
+   <tr><td>Change a contact (name / phone)</td><td class="n">not possible</td><td class="n">+2 taps, 1–2 typed</td></tr>
+   <tr><td>Add a photo</td><td class="n">not in Deliver</td><td class="n">+1 tap</td></tr>
+   <tr><td>Driver instructions</td><td class="n">+1–3 taps (always visible)</td><td class="n">+2–4 taps (folded per location, step 1)</td></tr>
+   <tr><td>Swap pickup and drop-off</td><td class="n">not possible (re-pick both: +4)</td><td class="n">+1 tap</td></tr>
+   <tr><td>Route map</td><td class="n">—</td><td class="n">0 taps (preview only)</td></tr>
+   <tr><td>Tip</td><td class="n">+1 tap</td><td class="n">+2 taps (folded)</td></tr>
+   <tr><td>Change payment</td><td class="n">+2 taps</td><td class="n">+2 taps</td></tr>
+  </table>
+
+  <h2>Design decisions → business objectives</h2>
+  <p class="s">Each link is a hypothesis to measure in a usability test or A/B test, not a promise.</p>
+  <table>
+   <tr><th style="width:30%">Decision</th><th>Objective it targets</th><th style="width:28%">How to measure</th></tr>
+   <tr><td>One topic per step (places → item & time → money); max 4 decisions per screen instead of 10</td><td><b>−20% ordering time</b>: less scanning and fewer wrong taps on a long checkout</td><td>Time from Butler home to Place order</td></tr>
+   <tr><td>Fee and route preview as soon as both places are set</td><td><b>−30% backtracking</b>: price surprises surface before the item is typed</td><td>Back taps from Review; drop-off after seeing the fee</td></tr>
+   <tr><td>Edit from Review returns straight to Review; swap button; data kept when going back</td><td><b>−30% backtracking</b>: fix one thing without redoing the flow</td><td>Number of screens visited per order</td></tr>
+   <tr><td>Contact per stop, prefilled from saved addresses</td><td><b>−40% ops interventions</b> and <b>fewer missing details</b>: the driver knows who to call at each end</td><td>Driver/ops calls per order; failed pickups</td></tr>
+   <tr><td>Examples of what to include + inline limits + bulky-item warning</td><td><b>Fewer incomplete requests</b> and <b>−40% ops interventions</b>: clearer descriptions, fewer impossible orders</td><td>Orders cancelled for size; clarification calls</td></tr>
+   <tr><td>No new mandatory fields (no size, no categories); Now by default</td><td><b>−20% ordering time</b>: the happy path stays at 2 decisions and 1 typed field</td><td>Taps and inputs per completed order</td></tr>
+  </table>
+
+  <h2>What changed and why</h2>
+  <table>
+   <tr><th>Stage</th><th>Content</th><th>Status</th></tr>
+   <tr><td>1 · Pickup & drop-off</td><td>Default address prefilled as drop-off; recent pickups for returning users. Each stop has its own contact, prefilled from the saved address (e.g. Work → reception), editable separately. Instructions folded per location. Swap button. Route preview with distance and estimated fee once both are set.</td><td>Contacts, swap, preview ${tagNew()} <small>all optional</small></td></tr>
+   <tr><td>2 · What & when</td><td>Item description (only required field) with examples of what to include. Photo optional. Motorbike limits shown inline, plus a warning if the text mentions a bulky item. Now by default, Schedule optional.</td><td>No new mandatory fields. No categories or size.</td></tr>
+   <tr><td>3 · Review order</td><td>Editable summary (What, Pickup, Drop-off, When), saved payment, folded tip, Delivery fee + tip + total. Existing auto-confirm countdown kept after Place order.</td><td>Existing parts, regrouped</td></tr>
+  </table>
+  <p class="s" style="margin-top:10px">Kept from the current product: Now / Schedule ahead, saved addresses + add new + map pin, delivery limits sheet, driver instructions (write instructions, leave at door, call me on arrival, don't ring the doorbell), Visa / cash, Toters Cash with Top up (in the payment sheet), tip presets, auto-confirm review. Removed vs the earlier draft: package size, "Me / Someone else" buttons.</p>
+  <p class="s" style="font-size:12.5px">Note: the latest brief was cut off after "Avoid introducing unnecessary package categories or", and had no Step 3 section. Step 3 is unchanged.</p>`;
+}
+function renderDocsBuy(){
+  const steps=(rows)=>`<table><tr><th style="width:7%">#</th><th>Action</th><th class="n" style="width:11%">Tap</th><th class="n" style="width:11%">Dec.</th><th class="n" style="width:11%">Type</th><th class="n" style="width:13%">Screen</th></tr>${rows.map((r,i)=>`<tr><td>${i+1}</td><td>${r[0]}</td>${r.slice(1).map(x=>`<td class="n">${x?'●':''}</td>`).join('')}</tr>`).join('')}
+    <tr><td></td><td><b>Total</b></td>${[1,2,3,4].map(k=>`<td class="n"><b>${rows.reduce((a,r)=>a+(r[k]?1:0),0)}</b></td>`).join('')}</tr></table>`;
+  const cur=[['Butler home: tap "Buy something"',1,0,0,1],['Tap the item field and type',1,1,1,0],['Tap "Select Location & Checkout"',1,0,0,1],['Delivering From: tap "Select" → address list',1,0,0,1],['Pick an address for the store → back',1,1,0,1],['Tap "What do you want to send?" and type the item again',1,1,1,0],['Tap "Place order" → Review your order',1,0,0,1],['Auto-confirm → order placed',0,0,0,1]];
+  const nw=[['Butler home: tap "Buy something"',1,0,0,1],['Tap the item field and type',1,1,1,0],['Tap "Continue" → Step 2',1,0,0,1],['Tap "Select store" → store sheet',1,0,0,1],['Pick a store → sheet closes, fee appears',1,1,0,1],['Tap "Continue" → Step 3',1,0,0,1],['Tap the budget field and type the max',1,1,1,0],['Tap "Authorize & order" → Review your order',1,0,0,1],['Auto-confirm → tracking',0,0,0,1]];
+  document.getElementById('docs').innerHTML=`
+  <h2>Effort comparison · Buy something</h2>
+  <p class="s">Counted from the existing Toters screens (FigJam) and this prototype, starting empty. Happy path: one item, store from suggestions, default address as drop-off, saved Visa, "Now", max budget typed at review.</p>
+  <table>
+   <tr><th>Measure</th><th class="n">Existing Toters</th><th class="n" style="background:#e3f5ee;color:#141414">New</th></tr>
+   <tr><td>Taps to place the request</td><td class="n">7</td><td class="n" style="background:#f0faf6">8</td></tr>
+   <tr><td>Mandatory decisions</td><td class="n">3 <small>(item, store as an address, item again)</small></td><td class="n" style="background:#f0faf6">3 <small>(item, store, max budget)</small></td></tr>
+   <tr><td>Manual inputs (typing)</td><td class="n">2 <small>(item twice)</small></td><td class="n" style="background:#f0faf6">2 <small>(item, max budget)</small></td></tr>
+   <tr><td>Screen / sheet changes</td><td class="n">6</td><td class="n" style="background:#f0faf6">7</td></tr>
+   <tr><td>Money shown at checkout</td><td class="n">Delivery fee only</td><td class="n" style="background:#f0faf6">Max budget + delivery fee = temporary hold; pay only the actual cost</td></tr>
+   <tr><td>Price clarification after ordering</td><td class="n">Phone call (manual)</td><td class="n" style="background:#f0faf6">0 taps within max · 1 tap to approve otherwise</td></tr>
+   <tr><td>Paying cash instead</td><td class="n">—</td><td class="n" style="background:#f0faf6">No hold; max becomes optional (7 taps)</td></tr>
+  </table>
+  <p class="s" style="margin-top:10px"><b>Honest read:</b> one extra tap and one typed field compared with today, because the max budget is now required for card payments. In return the item is typed once, the store is a store, and price questions become one in-app tap instead of a call.</p>
+
+  <h2>Tap by tap</h2>
+  <div class="cols3" style="grid-template-columns:1fr 1fr">
+   <div><b>Existing Toters</b>${steps(cur)}</div>
+   <div><b>New</b>${steps(nw)}</div>
+  </div>
+
+  <h2>UX patterns applied</h2>
+  <table>
+   <tr><th style="width:28%">Pattern</th><th>Where</th><th style="width:30%">Why</th></tr>
+   <tr><td>Labelled progress</td><td>"Step 2 of 3 · Delivery" under the bar</td><td>Users know where they are and what's left</td></tr>
+   <tr><td>Free text in, structure out</td><td>Step 1 confirms "✓ 2 items" from the text box</td><td>Fast entry, with proof it was understood</td></tr>
+   <tr><td>Smart defaults</td><td>Saved store and address, Now, 20% variation, saved card</td><td>Happy path = confirm, not fill in</td></tr>
+   <tr><td>Plain-language consequences</td><td>"The Butler buys without asking up to LBP 1,800,000"</td><td>Numbers explained in the user's terms</td></tr>
+   <tr><td>Amount on the commit button</td><td>"Authorize LBP 2,290,000 & place request" + "Not a charge"</td><td>No surprise about what's being authorized</td></tr>
+   <tr><td>Edit in place, return to review</td><td>Edit on Review → "Save & back to review"</td><td>Less backtracking</td></tr>
+   <tr><td>Decision screens state the outcome</td><td>B shows the new hold; C's button says the chosen action</td><td>Fewer mis-taps on money decisions</td></tr>
+   <tr><td>Evidence + time limit</td><td>Price-tag photo and response timer on B</td><td>Trust, and clear expectations for the Butler's wait</td></tr>
+   <tr><td>Status with ETA, quick repeat</td><td>Timeline + ETA on A; "Order again" on D</td><td>Fewer "where is it?" contacts; faster repeat orders</td></tr>
+  </table>
+
+  <h2>Price approval rules ${tagNew('Proposed')}</h2>
+  <table>
+   <tr><th>Situation at the store</th><th>What happens</th><th>Customer effort</th></tr>
+   <tr><td>Items cost ≤ max</td><td>Butler buys right away. Charged = actual items + delivery fee; the rest of the hold is released. Receipt in tracking.</td><td class="n">0 taps</td></tr>
+   <tr><td>Items cost &gt; max</td><td>Push notification + approval card with items, prices, quantities, delivery fee and new total; approving raises the hold.</td><td class="n">1 tap (Approve / Decline)</td></tr>
+   <tr><td>Cash, no max</td><td>No hold; the approval card is used for every request.</td><td class="n">1 tap</td></tr>
+   <tr><td>Item not available</td><td>Card shows the item as unavailable with a similar item and its price; customer picks "Use similar" or "Remove item", then approves.</td><td class="n">2 taps</td></tr>
+   <tr><td>Declined</td><td>Customer cancels the request, or keeps it and asks for a call (today's process).</td><td class="n">2 taps</td></tr>
+   <tr><td>No answer</td><td>Reminder push at 5 min; at 10 min the Butler holds the items and calls (today's process). Timings are assumptions.</td><td class="n">—</td></tr>
+  </table>
+
+  <h2>Business rationale</h2>
+  <ul style="max-width:900px">
+   <li><b>Price transparency:</b> the delivery fee and the item cost are separate from the start; the final total is shown only once prices are known.</li>
+   <li><b>No unexpected charges:</b> the hold caps what can be charged; nothing above the max is bought without an explicit OK, and only the actual cost is charged.</li>
+   <li><b>Less manual work:</b> price clarification calls become a structured in-app approval; calls remain the fallback for no-answer and "call me".</li>
+  </ul>
+
+  <h2>Needs validation with Toters operations</h2>
+  <p class="s">This is a <b>proposed operational enhancement</b>. The wireframes don't assume any of the following already exists:</p>
+  <ul style="max-width:900px">
+   <li>Payment: whether Toters' card processor supports a <b>temporary hold</b> (pre-authorisation) of budget + fee, partial capture of the actual amount, raising the hold after approval, and how fast unused amounts are released. Cash and Toters Cash paths.</li>
+   <li>Driver app: entering actual prices, marking items unavailable, suggesting a similar item, uploading a price or receipt photo.</li>
+   <li>Operations tooling: monitoring pending approvals, timeouts and the call fallback.</li>
+   <li>Notifications: push templates and reminder timing (5 / 10 min used here as placeholders).</li>
+   <li>Policy: delivery fee when a request is declined or cancelled after the Butler reached the store; any price tolerance.</li>
+  </ul>
+  <p class="s" style="font-size:12.5px">Note: the brief's last sentence was cut off after "driver application"; it was read as "or operations tooling already support this".</p>
+
+  <h2>Kept from the current product</h2>
+  <p class="s">Item entry with photo, saved addresses, Now / Schedule ahead, delivery limits sheet, Visa / cash, Toters Cash with Top up, tip presets, "Review your order" with auto-confirm countdown.</p>`;
+}
+function renderDocs(){
+  if(!isBuy())return renderDocsDeliver();
+  return renderDocsBuy();
+  const C0=COUNTS[ui.service];const keep=[0,1,3];const C={head:['Current','Three-step (new)'],rows:C0.rows.map(r=>keep.map(i=>i===3&&String(r[3]).startsWith('same as A')?r[2]:r[i]))};const ci=2;
+  const th=['Measure',...C.head].map((h,i)=>`<th class="${i?'n':''}" ${i===ci?'style="background:#e3f5ee;color:#141414"':''}>${h}</th>`).join('');
+  const tr=C.rows.map(r=>`<tr>${r.map((c,i)=>`<td class="${i&&r[0]!=='Conditional interactions'&&r[0]!=='Info captured up front'?'n':''}" ${i===ci?'style="background:#f0faf6"':''}>${c}</td>`).join('')}</tr>`).join('');
+  const box=(k,title,adv,trade,best)=>`<div class="box ${ui.concept===k?'on':''}"><h3>${title}</h3><div class="lab">Advantages</div><ul>${adv.map(x=>`<li>${x}</li>`).join('')}</ul><div class="lab">Trade-offs</div><ul>${trade.map(x=>`<li>${x}</li>`).join('')}</ul><div class="lab">Best when</div><div>${best}</div></div>`;
+  document.getElementById('docs').innerHTML=`
+  <h2>Effort comparison · ${ui.service==='buy'?'Buy something':'Deliver your stuff'}</h2>
+  <p class="s">Happy path: first Butler order, default address already set as drop-off, saved Visa, "Now", receiver = me. A field tap + typing counts as 1 interaction and 1 input. The new flow asks for a little more up front (size, store) so ops don't have to call later. All numbers are hypotheses to test with users.</p>
+  <table><tr>${th}</tr>${tr}</table>
+
+  <h2>Why three steps</h2>
+  <div class="box" style="max-width:760px">
+   <div class="lab">Advantages</div><ul><li>One clear question per step: what → where & when → review</li><li>Fewer decisions on each screen than today's long checkout</li><li>Extras (purchase preferences, recipient, instructions, tip) stay folded until needed</li><li>Edit from Review jumps straight back and returns to Review</li></ul>
+   <div class="lab">Trade-offs to test</div><ul><li>Two more screen transitions than today</li><li>Folded options (budget, recipient) may be missed, so some orders could still need an ops call</li></ul>
+  </div>
+
+  <h2>How the Buy something concerns are addressed</h2>
+  <p class="s">New things are kept to two folded, optional areas (Purchase preferences, Recipient or instructions). Numbers refer to the audit.</p>
+  <table>
+   <tr><th>Concern</th><th>Proposed answer</th><th>Status</th></tr>
+   <tr><td>#01 No item price or budget</td><td>Folded, optional <b>Purchase preferences</b>: max budget chips (500K / 1M / 2M / Other). The Butler calls before spending more. Trade-off: optional means some orders still arrive without a budget.</td><td>${tagNew()}</td></tr>
+   <tr><td>#01 Who pays for items, and how</td><td>Items are paid separately at the receipt price, never above the max. The Butler uploads a receipt photo; card is charged the receipt amount, or cash goes to the driver.</td><td>${tagAs()} <small>needs ops & finance input</small></td></tr>
+   <tr><td>#02 "From" asks for an address, not a store</td><td>One <b>Buy from · Select store</b> field: search by name or area, pick a suggestion, or "Any nearby store".</td><td>Fix</td></tr>
+   <tr><td>#03 Item asked twice ("What do you want to send?")</td><td>Items are entered once; checkout shows them as a summary with Edit.</td><td>Fix</td></tr>
+   <tr><td>Unstructured item text</td><td>Item name + quantity, "+ Photo or details" (existing photo option), "+ Add another item". No long form.</td><td>Fix</td></tr>
+   <tr><td>What if it's out of stock?</td><td>Inside Purchase preferences: Call me (default) / Buy similar / Skip it.</td><td>${tagNew()}</td></tr>
+   <tr><td>#06 Button gives no hint</td><td>CTA always active; tapping shows what's missing inline and scrolls to it.</td><td>Fix</td></tr>
+   <tr><td>#08 Price before addresses</td><td>Delivery fee appears as soon as the drop-off is known; "from" price when the store is "any".</td><td>${tagAs()} <small>"from" pricing</small></td></tr>
+   <tr><td>#12 Green ✕ looks like a status</td><td>Neutral remove ✕, only when there are 2+ items; example placeholder.</td><td>Fix</td></tr>
+  </table>
+
+  <h2>Also fixed for Deliver your stuff</h2>
+  <table>
+   <tr><th>Concern</th><th>Proposed answer</th><th>Status</th></tr>
+   <tr><td>#04 No receiver contact</td><td>Folded "+ Recipient or instructions": Me / Someone else (name + phone), plus the existing driver instructions. Same for who hands it over at pickup.</td><td>${tagNew()}</td></tr>
+   <tr><td>#05 Item not checked against limits</td><td>Size buckets carry the limits; "Bigger or heavier" shows a clear stop message before ordering.</td><td>${tagNew()}</td></tr>
+   <tr><td>#07 Backwards step order</td><td>What → Where & when → Review. Time is never first.</td><td>Fix</td></tr>
+   <tr><td>#09 Address picker title</td><td>"Where should we pick it up?" / "Where should we deliver it?"; same pickup and drop-off is blocked.</td><td>Fix</td></tr>
+   <tr><td>#10 Slots from midnight</td><td>Day chips + slots from the next available time / opening hours.</td><td>Fix</td></tr>
+   <tr><td>#11 Review hides details</td><td>Review order shows Items / Delivery / Payment with Edit, then fee and total. The existing auto-confirm countdown is kept after Place order.</td><td>Fix</td></tr>
+  </table>
+
+  <h2>Kept from the current product</h2>
+  <p class="s">Now / Schedule ahead (day + 15-min slots) · saved addresses, add new address, map pin · driver instructions per stop (write instructions, leave at door, call me on arrival, don't ring the doorbell) · delivery limits sheet · item photo · Visa / cash · Toters Cash LBP & USD with Top up · driver tip presets · "Review your order" with auto-confirm countdown and Modify.</p>
+
+  <h2>Assumptions to validate</h2>
+  <div class="legend"><span>${tagNew()} newly proposed functionality</span><span>${tagAs()} assumption about business rules</span></div>
+  <ul>
+   <li>Item payment at receipt price with a max budget is operationally possible (card capture after purchase, cash reconciliation).</li>
+   <li>A "from" delivery fee for "any nearby store" is acceptable, with the exact fee confirmed once the store is chosen.</li>
+   <li>Size buckets match the real motorbike limits and reduce cancelled pickups.</li>
+   <li>Asking for receiver and handover contacts reduces ops calls more than it slows down ordering.</li>
+   <li>Target metrics (−20% time, −30% backtracking, −40% ops interventions) need a baseline from current analytics before testing.</li>
+  </ul>`;
+}
+
+(()=>{const q=new URLSearchParams(location.search).get('svc');if(q==='buy'||q==='deliver'){ui.service=q;init();ui.active=1}})();
+render();
+if(new URLSearchParams(location.search).get('svc'))setTimeout(()=>goto(1),50);
+</script>
+</body>
+</html>

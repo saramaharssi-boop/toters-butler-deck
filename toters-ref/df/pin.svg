@@ -1,0 +1,12 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="41" height="41" viewBox="0 0 41 41" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Drop-off location pin" clip-path="url(#clip0_0_4)">
+<path id="Vector" d="M29 0H12C5.37258 0 0 5.37258 0 12V29C0 35.6274 5.37258 41 12 41H29C35.6274 41 41 35.6274 41 29V12C41 5.37258 35.6274 0 29 0Z" fill="#F3F3F3"/>
+<path id="Vector_2" d="M20.5 10.2C18.3783 10.2 16.3434 11.0429 14.8431 12.5431C13.3429 14.0434 12.5 16.0783 12.5 18.2C12.5 23.2 20.5 30.7 20.5 30.7C20.5 30.7 28.5 23.2 28.5 18.2C28.5 16.0783 27.6571 14.0434 26.1569 12.5431C24.6566 11.0429 22.6217 10.2 20.5 10.2Z" fill="#F97308"/>
+<path id="Vector_3" d="M20.5 21.35C22.1845 21.35 23.55 19.9845 23.55 18.3C23.55 16.6155 22.1845 15.25 20.5 15.25C18.8155 15.25 17.45 16.6155 17.45 18.3C17.45 19.9845 18.8155 21.35 20.5 21.35Z" fill="white"/>
+</g>
+<defs>
+<clipPath id="clip0_0_4">
+<rect width="41" height="41" fill="white"/>
+</clipPath>
+</defs>
+</svg>
