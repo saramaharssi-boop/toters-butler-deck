@@ -870,6 +870,7 @@ body.cap .jump{display:none}
 .tw4{margin-top:6px}
 .sec>.tipw{margin-top:-8px}
 .sec>.tipw{background:none;border:0;padding:4px 2px 0;border-radius:0}
+.actions:has(>a.ghost){gap:10px;padding-bottom:12px}.actions>a.ghost{padding:8px 10px 6px}
 </style>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
@@ -877,7 +878,7 @@ body.cap .jump{display:none}
 <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
 <script src="https://unpkg.com/@maplibre/maplibre-gl-leaflet@0.0.22/leaflet-maplibre-gl.js"></script>
 </head>
-<body>
+<body><script>window.BH_HOME=(window.self!==window.top)?'butler-home.html?nointro&only=deliver':'butler-home.html';if(window.self!==window.top){document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[href]');if(!a)return;var h=a.getAttribute('href');if(/^butler-home\.html(\?|$|#)/.test(h)&&!/only=/.test(h)){a.setAttribute('href',window.BH_HOME)}},true)}</script>
 <div class="side"><b>Butler · Deliver your stuff</b>Hi-fi flow built from the Figma direction (Page 3). Everything you can tap works:
 <ul>
 <li>Step 1: pick-up / drop-off address sheets, add new address, swap ⇅, driver instructions, fee estimate</li>
@@ -951,7 +952,7 @@ const PAY=[
 const TIPS=[0,50000,100000,150000];
 const INSTR_CHIPS=['Call me when you arrive','Leave it at reception','Fragile, handle with care','Ring the bell twice'];
 
-const S={step:1,pickup:null,drop:'makan',instr:'',cat:'package',desc:'',when:'now',slot:null,pay:'visa',tip:0,customTip:false};
+const S={step:1,pickup:null,drop:'makan',instr:'',recip:null,cat:'package',desc:'',when:'now',slot:null,pay:'visa',tip:0,customTip:false};
 const ui={dir:'r',err:{},popCat:false,schedDraft:null};
 
 const $=id=>document.getElementById(id);
@@ -995,6 +996,7 @@ function step1(){
       ${row('drop',d,'Deliver to','Select drop-off address')}
       ${(p||d)?`<button class="swap" data-a="swap" aria-label="Swap pick-up and drop-off">${ICON.swap}</button>`:''}
       <button class="instr" data-a="instr"><img src="${A}note.svg" width="16.1" height="14" alt="">${S.instr?`<span class="q">“${esc(S.instr)}”</span><span class="e">Edit</span>`:`<span class="t">+ Instructions for driver<span> (Optional)</span></span>`}</button>
+      <button class="instr" data-a="recip"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#4b7c6f" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin:0 2px;flex:none"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></svg>${S.recip?`<span class="q">${esc(S.recip.name)}${S.recip.phone?` · ${esc(S.recip.phone)}`:''}</span><span class="e">Edit</span>`:`<span class="t">+ Sending to someone else?<span> (Optional)</span></span>`}</button>
     </div>
     ${p&&d?`<div class="estimate"><span class="ic">${ICON.route}</span><span class="t">Estimated delivery fee<b>${fmt(fee())}</b></span><span class="km">${km()} km</span></div>`:''}
   </div></div></div>`;
@@ -1040,7 +1042,7 @@ function step3(){
           <span class="stops"><span class="st"><span class="k">Pick up from</span><b>${esc(p.name)}</b><span class="s">${esc(p.line)}</span><span class="s">${esc(p.who)} · ${esc(p.ph)}</span></span>
           <span class="st"><span class="k">Deliver to</span><b>${esc(d.name)}</b><span class="s">${esc(d.line)}</span><span class="s">${esc(d.who)} · ${esc(d.ph)}</span></span></span></button>
         <button class="dd-r" data-a="edit2"><span class="k">When</span><span class="v">${whenLabel()}</span></button>
-        ${S.instr?`<button class="dd-r" data-a="instr"><span class="k">Note</span><span class="v" style="font-weight:500">${esc(S.instr)}</span></button>`:''}
+        ${S.instr?`<button class="dd-r" data-a="instr"><span class="k">Note</span><span class="v" style="font-weight:500">${esc(S.instr)}</span></button>`:''}${S.recip?`<button class="dd-r" data-a="recip"><span class="k">Recipient</span><span class="v" style="font-weight:500">${esc(S.recip.name)}${S.recip.phone?` · ${esc(S.recip.phone)}`:''}</span></button>`:''}
       </div>
     </div>
     <div class="sec"><p class="h2">Payment</p>
@@ -1101,6 +1103,14 @@ function openAddr(which){
     ${list}
     <button class="li add" data-a="newaddr"><span class="ic">${ICON.plus}</span><span class="tx"><b>Add new address</b><span>Enter it once, we'll save it for next time</span></span></button>
   </div><div class="home-ind"></div>`);
+}
+function openRecip(){
+  const r=S.recip||{name:'',phone:''};
+  openSheet(sheetHead('Who’s receiving it?')+`<div class="sb">
+    <p class="hint">Sending to someone else? Add their details so the driver can reach them at drop-off.</p>
+    <label class="flab">Name and phone</label>
+    <div class="row2"><input class="inp" id="rc-name" placeholder="e.g. Lara" value="${esc(r.name)}"><input class="inp" id="rc-ph" inputmode="tel" placeholder="+961 70 000 000" value="${esc(r.phone)}"></div>
+  </div><div class="sf"><button class="cta" data-a="saverecip">Save recipient</button>${S.recip?`<button class="ghost" data-a="clearrecip">Remove recipient</button>`:''}</div><div class="home-ind"></div>`);
 }
 function openInstr(){
   openSheet(sheetHead('Instructions for driver')+`<div class="sb">
@@ -1392,7 +1402,7 @@ function goStep(step,instant){
       ${wait?'':`<span class="veh"><span class="pl">${DRV.plate}</span><span>${DRV.bike}</span></span>`}</div>
     ${wait?'':`<div class="acts"><button class="msg" data-a="chat"><svg viewBox="0 0 24 24" fill="none" stroke="#566275" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"/></svg>Message ${DRV.first}${SIM.unread?`<span class="badge">${SIM.unread}</span>`:''}</button><button class="callb" data-a="call" aria-label="Call">${ICON.phone.replace('#7C8998','#00866f')}</button></div>`}
     <div class="ord"><span class="th"><img src="${A}c_${cat.id}.png" width="34" height="24" alt=""></span><span class="t"><b>${esc(S.desc||cat.name)}</b>${esc(p.name)} → ${esc(d.name)}</span>
-      <button class="nx" data-a="tnext">${step==='driving'?'Mark delivered':'Next step'} ›</button></div>
+      </div>
     <div class="home-ind" style="margin-top:10px"></div>`;
 }
 /* ---------- animated scenes (4s seamless loop, Duolingo-style micro motion) ---------- */
@@ -1486,7 +1496,7 @@ function openCall(){const c=$('call');let s=0;
 /* ---------- events ---------- */
 let toastT;
 function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),1800)}
-$('back').onclick=()=>{if(S.step>1)go(S.step-1);else location.href='butler-home.html'};
+$('back').onclick=()=>{if(S.step>1)go(S.step-1);else location.href=(window.BH_HOME||'butler-home.html')};
 $('scrim').onclick=closeSheet;
 document.addEventListener('click',e=>{
   const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,v=b.dataset.v;
@@ -1504,7 +1514,7 @@ document.addEventListener('click',e=>{
     case 'locate':centerOn(ME,true);break;
     case 'pksave':PK.saveAs=v;{const keep={b:$('pk-bld')?.value,w:$('pk-who')?.value,p:$('pk-ph')?.value};pickerCard();$('pk-bld').value=keep.b||'';$('pk-who').value=keep.w||'You';$('pk-ph').value=keep.p||'';if(v==='Other')$('pk-name').focus()}break;
     case 'pkdone':pickerSave();break;
-    case 'tclose':$('track').classList.remove('on');$('track').innerHTML='';cancelAnimationFrame(SIM.raf);location.href='butler-home.html';break;
+    case 'tclose':$('track').classList.remove('on');$('track').innerHTML='';cancelAnimationFrame(SIM.raf);location.href=(window.BH_HOME||'butler-home.html');break;
     case 'tstep':goStep(v);break;
     case 'tnext':goStep(STEPS[STEPS.indexOf(SIM.step)+1]);break;
     case 'chat':openChat();break;
@@ -1515,6 +1525,9 @@ document.addEventListener('click',e=>{
     case 'ptip':b.parentElement.querySelectorAll('.tip').forEach(x=>x.classList.toggle('on',x===b));toast('Tip of '+fmt(+v)+' sent to '+DRV.name.split(' ')[0]);break;
     case 'swap':[S.pickup,S.drop]=[S.drop,S.pickup];render(true);break;
     case 'instr':openInstr();break;
+    case 'recip':openRecip();break;
+    case 'saverecip':{const n=$('rc-name').value.trim(),p=$('rc-ph').value.trim();S.recip=(n||p)?{name:n||'Recipient',phone:p}:null;closeSheet();render(true);if(S.recip)toast('Recipient saved');break}
+    case 'clearrecip':S.recip=null;closeSheet();render(true);break;
     case 'ichip':{const t=$('instr-ta');t.value=t.value&&!INSTR_CHIPS.includes(t.value)?t.value+'. '+v:v;$('instr-c').textContent=t.value.length+'/200';
       b.parentElement.querySelectorAll('.chip').forEach(c=>c.classList.toggle('on',c===b));break}
     case 'saveinstr':S.instr=$('instr-ta').value.trim();closeSheet();render(true);if(S.instr)toast('Instructions saved');break;
@@ -1574,5 +1587,5 @@ render();
 if(q.get('y'))setTimeout(()=>$('scroll').scrollTop=+q.get('y'),50);
 </script>
 <script>(()=>{const f=document.querySelector('.foot'),b=document.getElementById('body');if(!f||!b)return;const set=()=>b.style.setProperty('--fh',f.offsetHeight+'px');new ResizeObserver(set).observe(f);set()})()</script>
-<script>(function(){if(window.self===window.top)return;var K=['ArrowLeft','ArrowRight','PageUp','PageDown','Escape'];addEventListener('keydown',function(e){if(K.indexOf(e.key)<0||e.metaKey||e.ctrlKey||e.altKey)return;var t=e.target,tg=(t&&t.tagName)||'';if(/INPUT|TEXTAREA|SELECT/.test(tg)||(t&&t.isContentEditable))return;e.preventDefault();try{parent.postMessage({deckKey:e.key},'*')}catch(_){}},true)})();</script></body>
+<script>(function(){if(window.self===window.top)return;var K=['ArrowLeft','ArrowRight','PageUp','PageDown','Escape'];addEventListener('keydown',function(e){if(K.indexOf(e.key)<0||e.metaKey||e.ctrlKey||e.altKey)return;var t=e.target,tg=(t&&t.tagName)||'';if(/INPUT|TEXTAREA|SELECT/.test(tg)||(t&&t.isContentEditable))return;e.preventDefault();try{parent.postMessage({deckKey:e.key},'*')}catch(_){}},true)})();</script><script>(function(){const DW={finding:4000,assigned:5500,picked:5000,shopping:7000,driving:6500};const _g=goStep;goStep=function(step,instant){clearTimeout(SIM.auto);_g(step,instant);if(!DW[step]||/[?&]cap=1/.test(location.search))return;const fire=()=>{const tr=document.getElementById('track');if(!tr||!tr.classList.contains('on')||SIM.step!==step)return;if(document.querySelector('.sheet.on')||document.querySelector('#ap.on')){SIM.auto=setTimeout(fire,1500);return}goStep(STEPS[STEPS.indexOf(step)+1])};SIM.auto=setTimeout(fire,DW[step])}})();</script></body>
 </html>

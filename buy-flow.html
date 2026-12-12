@@ -1168,6 +1168,7 @@ body.cap .jump{display:none}
 .vr{margin-top:6px}
 @media (prefers-reduced-motion:reduce){.ap *,.oc *,.hero .bagart,.hero .spark{animation:none!important}}
 
+.actions:has(>a.ghost){gap:10px;padding-bottom:12px}.actions>a.ghost{padding:8px 10px 6px}
 </style>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
@@ -1175,7 +1176,7 @@ body.cap .jump{display:none}
 <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
 <script src="https://unpkg.com/@maplibre/maplibre-gl-leaflet@0.0.22/leaflet-maplibre-gl.js"></script>
 </head>
-<body>
+<body><script>window.BH_HOME=(window.self!==window.top)?'butler-home.html?nointro&only=buy':'butler-home.html';if(window.self!==window.top){document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[href]');if(!a)return;var h=a.getAttribute('href');if(/^butler-home\.html(\?|$|#)/.test(h)&&!/only=/.test(h)){a.setAttribute('href',window.BH_HOME)}},true)}</script>
 <div class="side"><b>Butler · Buy something</b>Hi-fi Buy flow in the Deliver style, built from the wireframe (three steps, then A / B / C → D). Everything you can tap works:
 <ul>
 <li>Step 1: one free-text field for the items, optional photo, tappable examples</li>
@@ -1821,7 +1822,7 @@ function goStep(step,instant){
       ${wait?'':`<span class="veh"><span class="pl">${DRV.plate}</span><span>${DRV.bike}</span></span>`}</div>
     ${wait||step==='shopping'?'':`<div class="acts"><button class="msg" data-a="chat"><svg viewBox="0 0 24 24" fill="none" stroke="#566275" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"/></svg>Message ${DRV.first}${SIM.unread?`<span class="badge">${SIM.unread}</span>`:''}</button><button class="callb" data-a="call" aria-label="Call">${ICON.phone.replace('#7C8998','#00866f')}</button></div>`}
     <div class="ord"><span class="th"><img src="${A}c_groceries.png" width="34" height="24" alt=""></span><span class="t"><b>${esc(short(it[0]||'Your items'))}${it.length>1?` + ${it.length-1} more`:''}</b>${esc(s.name)} → ${esc(d.name)}</span>
-      <button class="nx" data-a="tnext">${step==='driving'?'Mark delivered':'Next step'} ›</button></div>
+      </div>
     <div class="home-ind" style="margin-top:10px"></div>`;
 }
 function sceneHTML(kind){
@@ -2012,7 +2013,7 @@ function openCall(){const c=$('call');let s=0;
 let toastT;
 function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),1800)}
 /* ---------- events ---------- */
-$('back').onclick=()=>{if(S.step>1)go(S.step-1);else location.href='butler-home.html'};
+$('back').onclick=()=>{if(S.step>1)go(S.step-1);else location.href=(window.BH_HOME||'butler-home.html')};
 $('scrim').onclick=closeSheet;
 document.addEventListener('click',e=>{
   const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,v=b.dataset.v;
@@ -2055,7 +2056,7 @@ document.addEventListener('click',e=>{
     case 'pickpay':S.pay=v;closeSheet();if(AP.kind==='bcard'&&$('ap').classList.contains('on')){resolve('B','Approved with '+PAY.find(x=>x.id===v).name+' · buying now')}else{delete ui.err.est;render(true)}break;
     case 'receipt':openReceipt();break;
     case 'tagsphoto':openSheet(sheetHead('Price tags at '+esc(store().name))+`<div class="sb"><img src="${B}shelf_photo.jpg" style="width:100%;border-radius:16px;display:block" alt=""><p class="hint" style="margin-top:10px">Taken by ${DRV.first} at 12:08</p></div><div class="home-ind"></div>`);break;
-    case 'tclose':$('track').classList.remove('on');$('track').innerHTML='';cancelAnimationFrame(SIM.raf);location.href='butler-home.html';break;
+    case 'tclose':$('track').classList.remove('on');$('track').innerHTML='';cancelAnimationFrame(SIM.raf);location.href=(window.BH_HOME||'butler-home.html');break;
     case 'tstep':goStep(v);break;
     case 'tnext':goStep(STEPS[STEPS.indexOf(SIM.step)+1]);break;
     case 'chat':openChat();break;
@@ -2119,5 +2120,5 @@ if(q.get('y'))setTimeout(()=>{const s=$('ap').classList.contains('on')?$('ap').q
 
 </script>
 <script>(()=>{const f=document.querySelector('.foot'),b=document.getElementById('body');if(!f||!b)return;const set=()=>b.style.setProperty('--fh',f.offsetHeight+'px');new ResizeObserver(set).observe(f);set()})()</script>
-<script>(function(){if(window.self===window.top)return;var K=['ArrowLeft','ArrowRight','PageUp','PageDown','Escape'];addEventListener('keydown',function(e){if(K.indexOf(e.key)<0||e.metaKey||e.ctrlKey||e.altKey)return;var t=e.target,tg=(t&&t.tagName)||'';if(/INPUT|TEXTAREA|SELECT/.test(tg)||(t&&t.isContentEditable))return;e.preventDefault();try{parent.postMessage({deckKey:e.key},'*')}catch(_){}},true)})();</script></body>
+<script>(function(){if(window.self===window.top)return;var K=['ArrowLeft','ArrowRight','PageUp','PageDown','Escape'];addEventListener('keydown',function(e){if(K.indexOf(e.key)<0||e.metaKey||e.ctrlKey||e.altKey)return;var t=e.target,tg=(t&&t.tagName)||'';if(/INPUT|TEXTAREA|SELECT/.test(tg)||(t&&t.isContentEditable))return;e.preventDefault();try{parent.postMessage({deckKey:e.key},'*')}catch(_){}},true)})();</script><script>(function(){const DW={finding:4000,assigned:5500,picked:5000,shopping:7000,driving:6500};const _g=goStep;goStep=function(step,instant){clearTimeout(SIM.auto);_g(step,instant);if(!DW[step]||/[?&]cap=1/.test(location.search))return;const fire=()=>{const tr=document.getElementById('track');if(!tr||!tr.classList.contains('on')||SIM.step!==step)return;if(document.querySelector('.sheet.on')||document.querySelector('#ap.on')){SIM.auto=setTimeout(fire,1500);return}goStep(STEPS[STEPS.indexOf(step)+1])};SIM.auto=setTimeout(fire,DW[step])}})();</script></body>
 </html>
