@@ -166,7 +166,8 @@ body.cap{padding:0;display:block;min-height:0}body.cap .side{display:none}body.c
 @keyframes raSpin{to{--ra:360deg}}
 @keyframes raGlow{0%,100%{box-shadow:0 0 10px rgba(0,199,165,.35)}50%{box-shadow:0 0 18px rgba(247,106,16,.35)}}
 @media (prefers-reduced-motion:reduce){.aiRing{animation:none}}
-.ask .spk.aiRing{border-width:2.5px!important}
+.ask .spk.aiRing{border-width:3.5px!important;animation:raSpin 3s linear infinite,raGlow 3s ease-in-out infinite,morph 6s ease-in-out infinite!important}
+@keyframes morph{0%,100%{border-radius:47% 53% 56% 44%/52% 44% 56% 48%}33%{border-radius:56% 44% 47% 53%/44% 56% 50% 50%}66%{border-radius:44% 56% 53% 47%/56% 50% 44% 50%}}
 </style>
 <script>(function(){var o=new URLSearchParams(location.search).get('only');if(!o)return;var d=document.querySelector('.svc[href^="deliver"]'),b=document.querySelector('.svc[href^="buy"]');var a=document.querySelector('.ask'),dis=function(x){if(!x)return;x.classList.remove('nudge');x.classList.add('svc-off');x.removeAttribute('href');x.setAttribute('aria-disabled','true')};if(o==='ai'){dis(d);dis(b);if(a)a.classList.add('nudge')}else{dis(o==='buy'?d:b);dis(a);var on=o==='buy'?b:d;if(on)on.classList.add('nudge')}})();(function(){var c=document.querySelector('.svc.nudge,.ask.nudge');if(!c||!c.animate||matchMedia('(prefers-reduced-motion:reduce)').matches)return;
 var t0=document.body.classList.contains('intro-on')?3300:0;setTimeout(function(){c.animate([{translate:'0 0'},{translate:'0 -5px',offset:.08},{translate:'0 0',offset:.16},{translate:'0 -2px',offset:.23},{translate:'0 0',offset:.30},{translate:'0 0'}],{duration:2200,iterations:Infinity,composite:'add'})},t0)})()</script>

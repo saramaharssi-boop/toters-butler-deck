@@ -107,6 +107,31 @@ body.cap{padding:0;display:block;min-height:0}body.cap .side{display:none}body.c
 @keyframes raGlow{0%,100%{box-shadow:0 0 10px rgba(0,199,165,.35)}50%{box-shadow:0 0 18px rgba(247,106,16,.35)}}
 @media (prefers-reduced-motion:reduce){.aiRing{animation:none}}
 .av.aiRing{border-width:2px!important}
+
+@keyframes morph{0%,100%{border-radius:47% 53% 56% 44%/52% 44% 56% 48%}33%{border-radius:56% 44% 47% 53%/44% 56% 50% 50%}66%{border-radius:44% 56% 53% 47%/56% 50% 44% 50%}}
+.aiRing{border-width:3px!important;animation:raSpin 3s linear infinite,raGlow 3s ease-in-out infinite,morph 6s ease-in-out infinite!important}
+.av.aiRing{border-width:3px!important}
+.mojo{position:relative;width:108px;height:108px;margin:0 auto 12px}
+.mojo .blob{position:absolute;inset:0;background:conic-gradient(from var(--ra),#00c7a5,#5ce8ce,#f76a10,#ffc46b,#00866f,#00c7a5);animation:raSpin 3s linear infinite,morph 6s ease-in-out infinite;box-shadow:0 0 22px rgba(0,199,165,.35)}
+.mojo .face{position:absolute;inset:8px;border-radius:50%;background:#dff5ee url(toters-ref/df/rider.png) 52% 12%/230% no-repeat;border:3px solid #fff;transition:transform .5s cubic-bezier(.3,1.4,.5,1),filter .6s}
+.mojo .fx{position:absolute;pointer-events:none;font-size:26px;line-height:1}
+.mojo[data-m=hi] .face{transform:rotate(-7deg)}
+.mojo[data-m=hi] .fx::before{content:"👋";position:absolute;left:78px;top:58px;display:block;transform-origin:70% 90%;animation:wave 1s ease-in-out infinite}
+@keyframes wave{0%,100%{transform:rotate(0)}25%{transform:rotate(-22deg)}50%{transform:rotate(14deg)}75%{transform:rotate(-14deg)}}
+.mojo[data-m=laugh] .face{animation:lol .45s ease-in-out infinite}
+@keyframes lol{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-5px) rotate(3deg)}}
+.mojo[data-m=laugh] .fx::before{content:"✨";position:absolute;left:-14px;top:-2px;font-size:20px;animation:pop 1s ease-in-out infinite}
+.mojo[data-m=laugh] .fx::after{content:"ha!";position:absolute;left:86px;top:-6px;font:800 14px "Plus Jakarta Sans",Inter;color:#f76a10;background:#fff;border-radius:12px;padding:3px 8px;box-shadow:0 4px 10px rgba(0,0,0,.08);animation:pop 1s ease-in-out infinite .2s}
+@keyframes pop{0%,100%{transform:scale(.85);opacity:.7}50%{transform:scale(1.1);opacity:1}}
+.mojo[data-m=sleep] .face{transform:rotate(9deg) translateY(3px);filter:saturate(.55) brightness(.96)}
+.mojo[data-m=sleep] .blob{animation-duration:9s,9s;opacity:.55}
+.mojo[data-m=sleep] .fx::before{content:"z";position:absolute;left:84px;top:10px;font:800 15px Inter;color:#00866f;animation:zz 2.2s ease-in infinite}
+.mojo[data-m=sleep] .fx::after{content:"Z";position:absolute;left:94px;top:0;font:800 20px Inter;color:#00866f;animation:zz 2.2s ease-in infinite 1.1s}
+@keyframes zz{0%{transform:translate(0,10px);opacity:0}30%{opacity:1}100%{transform:translate(10px,-22px);opacity:0}}
+.mojo[data-m=think] .blob{animation-duration:1s,2s}
+.mojo[data-m=think] .fx::before{content:"…";position:absolute;left:84px;top:-4px;font:800 18px Inter;color:#fff;background:#00866f;border-radius:12px;padding:0 8px 6px}
+@media (prefers-reduced-motion:reduce){.mojo *,.mojo .fx::before,.mojo .fx::after{animation:none!important}}
+
 </style>
 </head>
 <body>
@@ -202,7 +227,7 @@ function placeOf(t){const s=t.toLowerCase();return /\b(home|makan|house)\b/.test
 /* ---------- conversation ---------- */
 function intro(){
   chat.innerHTML='';st.chosen=null;st.stage='idle';st.R=null;
-  add(`<div class="art drv aiRing"></div><h2>What do you <em>need?</em></h2><p>Tell me in your own words, by voice or with a photo. I’ll take care of the details.</p><span class="concept">Concept prototype · not a fully working chat</span>`,'hi');
+  add(`<div class="mojo" id="mojo" data-m="hi"><div class="blob"></div><div class="face"></div><span class="fx"></span></div><h2>What do you <em>need?</em></h2><p>Tell me in your own words, by voice or with a photo. I’ll take care of the details.</p><span class="concept">Concept prototype · not a fully working chat</span>`,'hi');
   add(`<button class="pick" data-a="svc" data-v="buy"><span class="pk">🛍️</span><span><b>Buy something</b><small>We buy it for you and bring it over</small></span><span class="go"><img src="toters-ref/bh2/arrow.svg" alt=""></span></button><button class="pick" data-a="svc" data-v="deliver"><span class="pk">📦</span><span><b>Deliver your stuff</b><small>You already have it, we send it</small></span><span class="go"><img src="toters-ref/bh2/arrow.svg" alt=""></span></button>`,'sugg picks');
   add(`Or just type below. Prefer the usual way? <a href="deliver-flow.html" data-m>Deliver</a> · <a href="buy-flow.html" data-m>Buy</a>`,'manual');
 }
@@ -331,5 +356,5 @@ intro();
 if(CAP)document.querySelectorAll('.in').forEach(x=>x.classList.remove('in'));
 </script>
 <script>(function(){if(window.self===window.top)return;var K=['ArrowLeft','ArrowRight','PageUp','PageDown','Escape'];addEventListener('keydown',function(e){if(K.indexOf(e.key)<0||e.metaKey||e.ctrlKey||e.altKey)return;var t=e.target,tg=(t&&t.tagName)||'';if(/INPUT|TEXTAREA|SELECT/.test(tg)||(t&&t.isContentEditable))return;e.preventDefault();try{parent.postMessage({deckKey:e.key},'*')}catch(_){}},true)})();</script>
-<script>if(new URLSearchParams(location.search).get('cap'))document.body.classList.add('cap')</script></body>
+<script>if(new URLSearchParams(location.search).get('cap'))document.body.classList.add('cap')</script><script>(function(){const M=['hi','laugh','sleep'];let i=0;setInterval(()=>{const m=document.getElementById('mojo');if(!m||m.dataset.m==='think')return;i=(i+1)%M.length;m.dataset.m=M[i]},3200);const t=window.think;if(typeof t==='function'){window.think=function(ms){const m=document.getElementById('mojo');const prev=m&&m.dataset.m;if(m)m.dataset.m='think';return t(ms).then(r=>{if(m)m.dataset.m='laugh';return r})}}})();</script></body>
 </html>
