@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="en">
-<head><script>if(window.self!==window.top)document.documentElement.classList.add("emb")</script><style>html.emb,html.emb body{background:transparent!important;overflow:hidden!important}html.emb body{padding:0!important;margin:0!important;display:block!important;min-height:0!important}html.emb .side,html.emb .jump{display:none!important}html.emb .phone{position:fixed!important;left:0!important;top:0!important;margin:0!important;box-shadow:none!important}html.emb body::after{content:"";position:fixed;left:0;top:0;width:412px;height:866px;box-sizing:border-box;border:11px solid #121314;border-radius:59px;pointer-events:none;z-index:2147483647}</style>
+<head><script>if(window.self!==window.top)document.documentElement.classList.add("emb")</script><style>html.emb,html.emb body{background:transparent!important;overflow:hidden!important}html.emb body{padding:0!important;margin:0!important;display:block!important;min-height:0!important}html.emb .side,html.emb .jump{display:none!important}html.emb .phone{position:fixed!important;left:0!important;top:0!important;margin:0!important;box-shadow:none!important}html.emb{clip-path:inset(0 round 59px)}
+html.emb body::after{content:"";position:fixed;left:0;top:0;width:412px;height:866px;box-sizing:border-box;border:11px solid #121314;border-radius:59px;pointer-events:none;z-index:2147483647}</style>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,700;0,800;1,800&family=Nunito+Sans:opsz,wght@6..12,400;6..12,600;6..12,700;6..12,800;6..12,900&display=swap" rel="stylesheet">
@@ -142,6 +143,7 @@ body.intro-on .tipw,body.intro-on .line{animation:rise .5s 3s both}
 </div>
 <script>
 document.getElementById('intro').onclick=e=>e.currentTarget.classList.add('skip');
+(function(){try{var q=new URLSearchParams(location.search),k=['only','nointro'],has=k.some(function(x){return q.has(x)});if(window.self===window.top)return;if(has){var o=[];k.forEach(function(x){if(q.has(x))o.push(x+(q.get(x)?'='+q.get(x):''))});window.name='bh:'+o.join('&')}else if(/^bh:/.test(window.name)){history.replaceState(null,'',location.pathname+'?'+window.name.slice(3)+location.hash)}}catch(e){}})();
 if(new URLSearchParams(location.search).has('nointro')){document.getElementById('intro').remove();document.body.classList.remove('intro-on')}
 </script>
 <style>

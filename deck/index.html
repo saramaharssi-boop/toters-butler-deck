@@ -750,6 +750,7 @@ function go(n){n=Math.max(0,Math.min(S.length-1,n));const d=n>i?1:n<i?-1:0,P=S[i
 function fit(){const m=48,aw=innerWidth-(document.body.classList.contains('fs')?236:0)-2*m,ah=innerHeight-2*m,d=document.getElementById('deck');let s=(innerWidth-2*m)/1280,h=ah/s;h=Math.max(660,Math.min(820,h));s=Math.min(aw/1280,ah/h);d.style.height=h+'px';d.style.transform=`scale(${s})`;const g=(innerHeight-h*s)/2;document.getElementById('nav').style.bottom=(g/2-3.5)+'px'}
 addEventListener('resize',fit);fit();
 addEventListener('keydown',e=>{if(['ArrowRight','PageDown',' '].includes(e.key)){e.preventDefault();go(i+1)}if(['ArrowLeft','PageUp'].includes(e.key))go(i-1)});
+(function(){let acc=0,lock=0,t;addEventListener('wheel',e=>{if(e.target.closest&&e.target.closest('#fs,#mpan'))return;if(e.ctrlKey)return;e.preventDefault();const now=Date.now();if(now<lock){return}const d=Math.abs(e.deltaY)>=Math.abs(e.deltaX)?e.deltaY:e.deltaX;acc+=d;clearTimeout(t);t=setTimeout(()=>acc=0,180);if(Math.abs(acc)>=40){go(i+(acc>0?1:-1));acc=0;lock=now+750}},{passive:false})})();
 document.getElementById('deck').addEventListener('click',e=>{if(e.target.closest('a,button,.tyfr,.tpg'))return;go(e.clientX>innerWidth/2?i+1:i-1)});
 go((parseInt(location.hash.slice(1))||1)-1);
 </script>
@@ -801,6 +802,7 @@ body.fs .nav{left:calc(50% + 118px)}
 .sum .uxp{padding-bottom:42px}.verd .uxp{padding-bottom:40px}.dtx p.seq{font-size:12px!important;white-space:nowrap}.dtx p.seq b{font-size:12px;margin-right:4px}
 .slide .pg{display:block!important}.pg.pgw{color:rgba(255,255,255,.6)}
 .f3 .tbd{border-color:#d3dcd9}.f3 .tbd b{color:#3f4b48}.f3 .tbd li::marker{color:#8b9894}
+.burst path,.burst2 path{stroke:#f76a10}
 </style>
 <button id="fsb" aria-label="Show slide thumbnails (T)" title="Slides (T)"><svg viewBox="0 0 20 20" fill="none" stroke="#0b3b33" stroke-width="1.8"><rect x="2.5" y="3" width="15" height="14" rx="2.5"/><path d="M7.5 3v14"/></svg></button><nav id="fs" aria-label="Slide thumbnails"></nav>
 <script>
