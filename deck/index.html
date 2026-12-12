@@ -1075,7 +1075,7 @@ addEventListener('keydown',e=>{if(['ArrowRight','PageDown',' '].includes(e.key))
 (function(){let acc=0,lock=0,t;addEventListener('wheel',e=>{if(e.target.closest&&e.target.closest('#fs,#mpan'))return;if(e.ctrlKey)return;e.preventDefault();const now=Date.now();if(now<lock){return}const d=Math.abs(e.deltaY)>=Math.abs(e.deltaX)?e.deltaY:e.deltaX;acc+=d;clearTimeout(t);t=setTimeout(()=>acc=0,180);if(Math.abs(acc)>=40){go(i+(acc>0?1:-1));acc=0;lock=now+750}},{passive:false})})();
 addEventListener('message',e=>{const k=e.data&&e.data.deckKey;if(!k||!['ArrowLeft','ArrowRight','PageUp','PageDown','Escape'].includes(k))return;dispatchEvent(new KeyboardEvent('keydown',{key:k,bubbles:true,cancelable:true}))});
 document.getElementById('deck').addEventListener('click',e=>{if(e.target.closest('a,button,.tyfr,.tpg'))return;go(e.clientX>innerWidth/2?i+1:i-1)});
-go((parseInt(location.hash.slice(1))||1)-1);
+go(window.self!==window.top?(parseInt(location.hash.slice(1))||1)-1:0);
 </script>
 <style>
 #mbtn{position:fixed;top:14px;right:16px;z-index:60;width:44px;height:44px;border-radius:14px;border:0;background:#fff;box-shadow:0 0 0 1.5px #d5e3df;cursor:pointer;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:5px}
