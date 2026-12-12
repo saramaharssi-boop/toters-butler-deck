@@ -5,7 +5,7 @@ html.emb body::after{content:"";position:fixed;left:0;top:0;width:412px;height:8
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Figtree:wght@500;600&display=swap" rel="stylesheet">
-<title>Toters · Ask Butler</title>
+<title>Toters · Ask Chibi</title>
 <style>
 :root{--ink:#101918;--sub:#56616a;--mint:#5ce8ce;--green:#00866f;--orange:#f76a10;--line:#e6ecea;--font:"Inter",-apple-system,BlinkMacSystemFont,sans-serif}
 *{box-sizing:border-box}
@@ -186,12 +186,12 @@ body.cap{padding:0;display:block;min-height:0}body.cap .side{display:none}body.c
 .svi{width:18px;height:16px;object-fit:contain;vertical-align:-3px}</style>
 </head>
 <body>
-<div class="side"><b>Ask Butler (Phase 2 concept)</b>Type, talk or send a photo. Butler asks only what's missing, then hands you the normal review screen to check and authorize.</div>
+<div class="side"><b>Ask Chibi (Phase 2 concept)</b>Type, talk or send a photo. Chibi asks only what's missing, then hands you the normal review screen to check and authorize.</div>
 <div class="phone">
   <div class="status"><b>9:41</b><span class="isl"></span><img src="toters-ref/bh2/status.svg" alt=""></div>
   <div class="navbar">
     <div class="lead"><a class="back" id="back" href="butler-home.html" aria-label="Back"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#18181b" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></a></div>
-    <div class="ctr"><b>Ask Butler ✨</b><span>Tell me what you need</span></div>
+    <div class="ctr"><b>Ask Chibi ✨</b><span>Tell me what you need</span></div>
     <div class="act"></div>
   </div>
   <div class="chat" id="chat"></div>
@@ -349,7 +349,7 @@ function card(msg){chat.querySelectorAll('.req').forEach(x=>x.classList.add('old
   const A=id=>PL[id];let rows;
   if(R.svc==='deliver')rows=row(R.items.length>1?'Items':'Item',itemsHtml(),'','items')+row('Pick up',A(R.pickup)[1],A(R.pickup)[2],'pickup')+row('Deliver to',A(R.drop)[1],A(R.drop)[2],'drop')+row('When',R.when,'Fee '+fmt(fee()),'when');
   else rows=row('Items',itemsHtml(),'','items')+row('Buy from',STORE[R.store][0],STORE[R.store][1],'store')+row('Deliver to',A(R.drop)[1],A(R.drop)[2]+' · Now','drop')+row('Budget',R.budget.l,'About '+fmt(R.budget.v)+' for the items','budget');
-  add(`<div class="rh"><b>Your request</b>${svcPill(R.svc)}</div>${rows}<div class="rf"><button class="cta" data-a="review">${R.svc==='buy'?'Review &amp; authorize':'Review &amp; pay'}</button></div>`,'req');
+  add(`<div class="rh"><b>Your request</b>${svcPill(R.svc)}</div>${rows}<div class="rf"><button class="cta" data-a="review">${R.svc==='buy'?'Open in Buy · Review &amp; authorize':'Review &amp; pay'}</button></div>`,'req');
 }
 async function onEdit(v){clearChips();const R=st.R;await think(500);st.edit=true;
   if(v==='drop'||v==='pickup'){st.ask=v;st.stage='loc';bot(v==='drop'?'Where should it go?':'Where should the driver pick it up?');return placeBtns(R.svc==='deliver'?(v==='drop'?R.pickup:R.drop):null)}
@@ -359,7 +359,8 @@ async function onEdit(v){clearChips();const R=st.R;await think(500);st.edit=true
   if(v==='budget'){st.wait='budget';st.edit=true;return bot('What’s your budget for the items?'),chips([['bud','25','$25'],['bud','50','$50'],['bud','100','$100']])}
   if(v==='when')return bot('When should we send it?'),chips([['when','Now','Now'],['when','Today · 6:00–6:30 PM','Later today'],['when','Tomorrow · 9:00–9:30 AM','Tomorrow morning']]);
 }
-async function review(){clearChips();chat.querySelectorAll('.req').forEach(x=>x.classList.add('old'));const R=st.R;await think(700);
+function buyUrl(R){const its=encodeURIComponent(R.items.map(i=>i.qty+'~'+i.name).join('|'));return `buy-flow.html?ai=gen&items=${its}&store=${R.store==='anyph'?'any':R.store}&drop=${idFor(R.drop)}&est=${R.budget.v}`}
+async function review(){clearChips();chat.querySelectorAll('.req').forEach(x=>x.classList.add('old'));const R=st.R;if(R.svc==='buy'){await think(500);bot('Done. I’ve filled in your <b>Buy something</b> request. Check it and authorize when you’re ready.');await new Promise(r=>setTimeout(r,CAP?0:900));location.href=buyUrl(R);return}await think(700);
   const f=fee();bot(R.svc==='buy'?'Last check before your Butler starts.':'Last check before we send a driver.');
   const lines=R.svc==='buy'?`<div class="al"><span>Items, up to</span><b>${fmt(R.budget.v)}</b></div><div class="al"><span>Delivery fee</span><b>${fmt(f)}</b></div><div class="al tot"><span>Hold on your card</span><b>${fmt(R.budget.v+f)}</b></div><p class="ah">Held, not charged. You pay the receipt total plus the fee. If the price is higher, your Butler asks first.</p>`
     :`<div class="al"><span>${esc(listTxt(R.items.map(i=>i.name)))} · ${PL[R.pickup][1]} → ${PL[R.drop][1]}</span><b></b></div><div class="al tot"><span>Delivery fee</span><b>${fmt(f)}</b></div>`;

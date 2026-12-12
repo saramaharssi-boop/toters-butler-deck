@@ -1027,7 +1027,7 @@ function step2(){
     </div>
   </div></div>`;
 }
-function aiNote(){return S.ai?`<div class="ainote"><span>✨</span><span><b>Prepared with Ask Butler.</b> Check every detail and edit anything. Nothing is charged until you confirm.</span></div>`:''}
+function aiNote(){return S.ai?`<div class="ainote"><span>✨</span><span><b>Prepared with Ask Chibi.</b> Check every detail and edit anything. Nothing is charged until you confirm.</span></div>`:''}
 function step3(){
   const p=addr(S.pickup),d=addr(S.drop),c=CATS.find(x=>x.id===S.cat),pm=PAY.find(x=>x.id===S.pay);
   const stop=(a,label,lead)=>`<button class="rv-stop" data-a="edit1">${lead}
