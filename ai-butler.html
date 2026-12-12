@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="en">
+<head><script>if(window.self!==window.top)document.documentElement.classList.add("emb")</script><style>html.emb,html.emb body{background:transparent!important;overflow:hidden!important}html.emb body{padding:0!important;margin:0!important;display:block!important;min-height:0!important}html.emb .side{display:none!important}html.emb .phone{position:fixed!important;left:0!important;top:0!important;margin:0!important;box-shadow:none!important}html.emb{width:412px;height:866px;clip-path:inset(0 round 59px)}
+html.emb body::after{content:"";position:fixed;left:0;top:0;width:412px;height:866px;box-sizing:border-box;border:11px solid #121314;border-radius:59px;pointer-events:none;z-index:2147483647}</style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Figtree:wght@500;600&display=swap" rel="stylesheet">
+<title>Toters · Ask Butler</title>
+<style>
+:root{--ink:#101918;--sub:#56616a;--mint:#5ce8ce;--green:#00866f;--orange:#f76a10;--line:#e6ecea;--font:"Inter",-apple-system,BlinkMacSystemFont,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:#E9EBEE;font-family:var(--font);color:var(--ink);min-height:100vh;display:flex;align-items:center;justify-content:center;padding:28px 0}
+button{font:inherit;border:0;background:none;padding:0;cursor:pointer;color:inherit}
+a{color:inherit;text-decoration:none}
+.phone{width:412px;height:866px;border-radius:59px;border:11px solid #121314;background:#f6fbf9;overflow:hidden;position:relative;box-shadow:0 30px 70px rgba(0,0,0,.22);display:flex;flex-direction:column}
+.status{height:54px;flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;padding:8px 32px 0 40px;position:relative}
+.status b{font:600 17px/22px -apple-system,"SF Pro Text",var(--font);letter-spacing:-.4px;color:#18181b}
+.status .isl{position:absolute;left:50%;top:11px;width:125px;height:37px;margin-left:-62.5px;border-radius:100px;background:#000}
+.status img{width:78.4px;height:13px}
+.navbar{display:flex;align-items:center;gap:8px;padding:8px;flex:0 0 auto;border-bottom:1px solid var(--line)}
+.navbar .lead,.navbar .act{flex:1;display:flex;align-items:center;height:44px}
+.navbar .act{justify-content:flex-end;padding-right:8px}
+.navbar .back{width:32px;height:32px;display:flex;align-items:center;justify-content:center;border-radius:10px}
+.navbar .ctr{flex:1;max-width:240px;text-align:center;white-space:nowrap}
+.navbar .ctr b{display:block;font-weight:600;font-size:16px;line-height:24px;color:#18181b}
+.navbar .ctr span{display:block;font:500 12px/16px "Figtree",var(--font);color:#71717a}
+.navbar .man{font-size:12px;font-weight:600;color:var(--green)}
+.chat{flex:1;overflow-y:auto;padding:16px 16px 10px;display:flex;flex-direction:column;gap:10px;scrollbar-width:none}
+.chat::-webkit-scrollbar{display:none}
+.chat>*{flex-shrink:0}
+.hi{display:flex;flex-direction:column;align-items:center;text-align:center;padding:10px 10px 6px}
+.hi .art{width:86px;height:86px;border-radius:50%;background:radial-gradient(circle at 50% 40%,#fff,#d6f4ec);display:flex;align-items:center;justify-content:center;margin-bottom:12px}
+.hi .art img{width:62px}
+.hi h2{margin:0;font-weight:800;font-size:22px;line-height:27px;letter-spacing:-.6px}
+.hi h2 em{font-style:italic;background:var(--mint);border-radius:14px;padding:0 8px;color:#092522}
+.hi p{margin:8px 0 0;font-size:13px;line-height:18px;color:var(--sub);max-width:270px}
+.row{display:flex;gap:8px;align-items:flex-end}
+.row.me{justify-content:flex-end}
+.av{width:28px;height:28px;border-radius:50%;background:#d6f4ec;display:flex;align-items:center;justify-content:center;flex:0 0 auto}
+.av img{width:20px}
+.b{max-width:262px;padding:10px 13px;border-radius:18px;font-size:13.5px;line-height:19px}
+.bot .b{background:#fff;border:1px solid var(--line);border-bottom-left-radius:6px}
+.me .b{background:var(--green);color:#fff;border-bottom-right-radius:6px}
+.me .b .ph{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.me .b .ph i{width:58px;height:58px;border-radius:12px;background:#fff;display:flex;align-items:center;justify-content:center}
+.tags{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}
+.tags span{font-size:11px;line-height:14px;font-weight:600;padding:4px 8px;border-radius:20px;background:#e6f6f1;color:#0b6b59}
+.chips{display:flex;flex-wrap:wrap;gap:7px;padding-left:36px}
+.chip{padding:8px 13px;border-radius:20px;background:#fff;border:1.5px solid #bfe7dc;font-size:13px;font-weight:600;color:#0b6b59;transition:transform .1s}
+.chip:active{transform:scale(.97)}
+.sugg{display:flex;flex-direction:column;gap:8px;padding:4px 0}
+.sugg .chip{text-align:left;border-radius:14px;font-weight:500;color:var(--ink);display:flex;gap:10px;align-items:center}
+.sugg .chip i{font-style:normal;font-size:16px}
+.manual{text-align:center;font-size:12px;color:var(--sub);padding:6px 0 2px}
+.manual a{color:var(--green);font-weight:700}
+.places{display:flex;flex-direction:column;gap:7px;padding-left:36px}
+.place{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:14px;background:#fff;border:1.5px solid #bfe7dc;text-align:left}
+.place .pi{width:32px;height:32px;border-radius:10px;background:#f2f5f4;display:flex;align-items:center;justify-content:center;flex:0 0 auto}
+.place b{display:block;font-size:13.5px}
+.place small{display:block;font-size:11.5px;color:var(--sub)}
+.place.alt{border-style:dashed;justify-content:center;font-weight:600;font-size:13px;color:#0b6b59}
+.perm{font-size:10.5px;color:#7b8790;padding-left:36px;display:flex;gap:5px;align-items:center}
+.req{margin-left:36px;background:#fff;border:1px solid var(--line);border-radius:18px;overflow:hidden;box-shadow:0 6px 18px rgba(16,40,32,.06)}
+.req .rh{display:flex;justify-content:space-between;align-items:center;padding:11px 14px;background:#eefaf6;border-bottom:1px solid var(--line)}
+.req .rh b{font-size:13px}
+.req .rh span{font-size:11px;font-weight:700;color:#0b6b59;background:#fff;border-radius:20px;padding:3px 8px}
+.req .rr{display:flex;gap:10px;padding:9px 14px;border-bottom:1px solid var(--line);width:100%;text-align:left;align-items:flex-start}
+.req .rr .k{width:70px;flex:0 0 auto;font-size:11.5px;color:var(--sub);padding-top:1px}
+.req .rr .v{flex:1;font-size:12.5px;line-height:17px;font-weight:600}
+.req .rr .v small{display:block;font-weight:400;color:var(--sub)}
+.req .rr .e{font-size:11.5px;font-weight:600;color:var(--green)}
+.req .rf{padding:12px 14px}
+.req .note{font-size:11px;line-height:15px;color:var(--sub);display:flex;gap:6px;margin-bottom:10px}
+.cta{width:100%;background:var(--orange);color:#fff;border-radius:88px;padding:12px 16px;font-weight:700;font-size:16px;line-height:24px;text-align:center;display:block}
+.typing{display:flex;gap:4px;padding:13px 14px}
+.typing i{width:6px;height:6px;border-radius:50%;background:#9fb3ad;animation:tp 1s infinite}
+.typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}
+@keyframes tp{0%,60%,100%{transform:none;opacity:.5}30%{transform:translateY(-4px);opacity:1}}
+.in{animation:in .35s cubic-bezier(.2,.8,.2,1) both}
+@keyframes in{from{opacity:0;transform:translateY(8px)}}
+.comp{flex:0 0 auto;padding:10px 12px 6px;border-top:1px solid var(--line);background:#fff}
+.bar{display:flex;align-items:center;gap:8px}
+.ib{width:40px;height:40px;border-radius:50%;background:#f2f5f4;display:flex;align-items:center;justify-content:center;flex:0 0 auto}
+.ib.send{background:var(--green)}
+.fld{flex:1;height:42px;border-radius:21px;border:1.5px solid var(--line);display:flex;align-items:center;padding:0 14px;background:#fbfdfc}
+.fld input{border:0;outline:0;background:transparent;font:inherit;font-size:14px;width:100%;color:var(--ink)}
+.listen{display:none;align-items:center;gap:10px;height:42px;flex:1;padding:0 14px;border-radius:21px;background:#e6f6f1;color:#0b6b59;font-size:13px;font-weight:600}
+.listen .wv{display:flex;gap:3px;align-items:center;height:20px}
+.listen .wv i{width:3px;border-radius:2px;background:var(--green);animation:wv .8s infinite ease-in-out}
+@keyframes wv{0%,100%{height:5px}50%{height:18px}}
+.comp.rec .fld{display:none}.comp.rec .listen{display:flex}
+.comp.rec .ib.mic{background:var(--orange)}
+.home-ind{height:21px;position:relative}
+.home-ind::after{content:"";position:absolute;left:50%;bottom:8px;width:134px;height:5px;margin-left:-67px;border-radius:3px;background:#111}
+.side{position:fixed;left:24px;top:24px;font-size:13px;color:#6E737B;max-width:250px;line-height:1.5}
+.side b{color:#17191C;font-size:15px;display:block;margin-bottom:4px}
+@media (max-width:1100px){.side{display:none}}
+body.cap{padding:0;display:block;min-height:0}body.cap .side{display:none}body.cap .phone{width:390px;height:844px;border:0;border-radius:0;box-shadow:none}
+</style>
+</head>
+<body>
+<div class="side"><b>Ask Butler (Phase 2 concept)</b>Type, talk or send a photo. Butler asks only what's missing, then hands you the normal review screen to check and authorize.</div>
+<div class="phone">
+  <div class="status"><b>9:41</b><span class="isl"></span><img src="toters-ref/bh2/status.svg" alt=""></div>
+  <div class="navbar">
+    <div class="lead"><a class="back" id="back" href="butler-home.html" aria-label="Back"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#18181b" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></a></div>
+    <div class="ctr"><b>Ask Butler ✨</b><span>Tell me what you need</span></div>
+    <div class="act"></div>
+  </div>
+  <div class="chat" id="chat"></div>
+  <div class="comp" id="comp">
+    <div class="bar">
+      <button class="ib" data-a="photo" aria-label="Send a photo"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#3f4b48" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></button>
+      <label class="fld"><input id="msg" placeholder="Type what you need…" autocomplete="off"></label>
+      <div class="listen"><span class="wv"><i></i><i style="animation-delay:.1s"></i><i style="animation-delay:.2s"></i><i style="animation-delay:.3s"></i><i style="animation-delay:.15s"></i><i style="animation-delay:.05s"></i></span>Listening…</div>
+      <button class="ib mic" data-a="voice" aria-label="Talk"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#3f4b48" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
+      <button class="ib send" data-a="send" aria-label="Send" style="display:none"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+    </div>
+    <div class="home-ind"></div>
+  </div>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const chat=$('chat'),inp=$('msg'),comp=$('comp');
+const EMB=window.self!==window.top;
+const HOME=EMB?'butler-home.html?nointro&only=ai':'butler-home.html';
+$('back').href=HOME;
+const ASK='I need an iPhone 15 charger from a store near ABC Achrafieh. My budget is $25.';
+const PLUG='<svg width="34" height="40" viewBox="0 0 34 40"><rect x="4" y="10" width="26" height="26" rx="6" fill="#f4f4f4" stroke="#cfd6d4"/><rect x="11" y="2" width="3" height="9" rx="1" fill="#b9c1bf"/><rect x="20" y="2" width="3" height="9" rx="1" fill="#b9c1bf"/><rect x="13" y="24" width="8" height="3" rx="1.5" fill="#9aa4a1"/></svg>';
+const st={need:null,drop:null,busy:false};
+const AV='<span class="av"><img src="toters-ref/bh2/bag.svg" alt=""></span>';
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function add(html,cls){const d=document.createElement('div');d.className=(cls||'')+' in';d.innerHTML=html;chat.appendChild(d);chat.scrollTop=chat.scrollHeight;return d}
+function me(t,photo){return add(`<div class="b">${photo?`<div class="ph"><i>${PLUG}</i><span>Photo</span></div>`:''}${esc(t)}</div>`,'row me')}
+function bot(html){return add(`${AV}<div class="b">${html}</div>`,'row bot')}
+function think(ms){st.busy=true;const t=add(`${AV}<div class="b typing"><i></i><i></i><i></i></div>`,'row bot');return new Promise(r=>setTimeout(()=>{t.remove();st.busy=false;r()},CAP?0:ms))}
+function clearChips(){chat.querySelectorAll('.chips,.sugg,.places,.manual,.perm').forEach(x=>x.remove())}
+function intro(){
+  chat.innerHTML='';
+  add(`<div class="art"><img src="toters-ref/bh2/bag.svg" alt=""></div><h2>What do you <em>need?</em></h2><p>Tell me in your own words, by voice or with a photo. I’ll take care of the details.</p>`,'hi');
+  add(`<button class="chip" data-a="ask"><i>🔌</i>iPhone 15 charger near ABC Achrafieh, $25 budget</button><button class="chip" data-a="other"><i>🔑</i>Send my keys to Lara’s place</button><button class="chip" data-a="other"><i>💊</i>Pick up Panadol from the pharmacy</button>`,'sugg');
+  add(`Prefer to do it yourself? <a href="deliver-flow.html" data-m>Deliver your stuff</a> · <a href="buy-flow.html" data-m>Buy something</a>`,'manual');
+}
+async function onAsk(text,photo){
+  clearChips();me(text,photo);await think(1300);
+  bot(`${photo?'That looks like a 20W USB-C power adapter. ':''}Got it, a charger for your iPhone 15.<div class="tags"><span>Buy something</span><span>iPhone 15 charger</span><span>Near ABC Achrafieh</span><span>Up to $25</span></div>`);
+  await think(900);
+  bot(`Do you need the <b>USB-C cable</b>, the <b>power adapter</b>, or both?`);
+  add(`<button class="chip" data-a="need" data-v="cable">Cable</button><button class="chip" data-a="need" data-v="adapter">Adapter</button><button class="chip" data-a="need" data-v="both">Both</button>`,'chips');
+}
+async function onNeed(v){
+  st.need=v;clearChips();me({cable:'Just the cable.',adapter:'Just the adapter.',both:'Both.'}[v]);await think(1100);
+  bot(`Where should I bring it?`);
+  add(`<button class="place" data-a="drop" data-v="makan"><span class="pi">🏠</span><span><b>Makan</b><small>Nasr Building, Talaat Al-Andalusi St.</small></span></button><button class="place" data-a="drop" data-v="work"><span class="pi">💼</span><span><b>Work</b><small>Beirut Digital District, Bldg 1062</small></span></button><button class="place alt" data-a="drop" data-v="ask">Somewhere else</button>`,'places');
+  add(`<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#7b8790" stroke-width="2.4"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>From your saved places`,'perm');
+}
+function reqURL(step){return `buy-flow.html?ai=${st.need}&drop=${st.drop==='ask'?'makan':st.drop}${step?'&step='+step:''}`}
+const ITEMS={adapter:['1 × Apple 20W USB-C power adapter'],cable:['1 × Apple USB-C charge cable, 1 m']};
+async function onDrop(v){
+  st.drop=v;clearChips();
+  if(v==='ask'){me('Somewhere else.');await think(800);bot(`No problem. I’ve filled in your items and store. Pick the address on the next screen.`);await think(700);location.href=reqURL(2);return}
+  me(v==='makan'?'Makan.':'Work.');await think(1300);
+  const it=st.need==='both'?[...ITEMS.adapter,...ITEMS.cable]:ITEMS[st.need];
+  const where=v==='makan'?['Makan','Nasr Building, Talaat Al-Andalusi St.']:['Work','Beirut Digital District, Bldg 1062'];
+  bot(`Here’s your request. Check it, then review and authorize.`);
+  add(`<div class="rh"><b>Your request</b><span>Buy something</span></div>
+    <a class="rr" href="${reqURL(1)}"><span class="k">Items</span><span class="v">${it.join('<br>')}</span><span class="e">Edit</span></a>
+    <a class="rr" href="${reqURL(2)}"><span class="k">Buy from</span><span class="v">ABC Achrafieh<small>Or the nearest store that has it</small></span><span class="e">Edit</span></a>
+    <a class="rr" href="${reqURL(2)}"><span class="k">Deliver to</span><span class="v">${where[0]}<small>${where[1]} · Now</small></span><span class="e">Edit</span></a>
+    <a class="rr" href="${reqURL(3)}"><span class="k">Budget</span><span class="v">Up to $25<small>About LBP 2,240,000 for the items</small></span><span class="e">Edit</span></a>
+    <div class="rf"><div class="note"><span>🔒</span><span>Nothing is bought or charged until you authorize on the next screen.</span></div><a class="cta" href="${reqURL(3)}">Review &amp; authorize</a></div>`,'req');
+}
+async function onOther(t){clearChips();me(t);await think(900);bot(`In this prototype, try the charger example. The same chat would open Deliver or Buy with the details filled in.`);add(`<button class="chip" data-a="ask">iPhone 15 charger near ABC Achrafieh, $25</button>`,'chips')}
+function voice(){if(st.busy||comp.classList.contains('rec'))return;comp.classList.add('rec');setTimeout(()=>{comp.classList.remove('rec');onAsk(ASK)},CAP?0:2200)}
+function photo(){if(st.busy)return;onAsk('This charger, for my iPhone 15. From a store near ABC Achrafieh, budget $25.',true)}
+function send(){const t=inp.value.trim();if(!t||st.busy)return;inp.value='';sync();/(charger|iphone|cable|adapter)/i.test(t)?onAsk(t):onOther(t)}
+function sync(){const has=!!inp.value.trim();document.querySelector('[data-a=send]').style.display=has?'flex':'none';document.querySelector('[data-a=voice]').style.display=has?'none':'flex'}
+inp.addEventListener('input',sync);inp.addEventListener('keydown',e=>{if(e.key==='Enter')send()});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||st.busy)return;const a=b.dataset.a,v=b.dataset.v;
+  if(a==='ask')onAsk(ASK);else if(a==='other')onOther(b.textContent.trim().replace(/^\S+/,'').trim());else if(a==='need')onNeed(v);else if(a==='drop')onDrop(v);else if(a==='voice')voice();else if(a==='photo')photo();else if(a==='send')send()});
+const q=new URLSearchParams(location.search),CAP=!!q.get('cap');
+intro();
+(async function demo(sc){if(!sc||sc==='intro')return;
+  if(sc==='listen'){comp.classList.add('rec');return}
+  await onAsk(ASK);if(sc==='clarify')return;
+  await onNeed('both');if(sc==='address')return;
+  await onDrop('makan');setTimeout(()=>{chat.scrollTop=1e5},400);
+})(q.get('screen'));
+if(CAP)document.querySelectorAll('.in').forEach(x=>x.classList.remove('in'));
+</script>
+<script>(function(){if(window.self===window.top)return;var K=['ArrowLeft','ArrowRight','PageUp','PageDown','Escape'];addEventListener('keydown',function(e){if(K.indexOf(e.key)<0||e.metaKey||e.ctrlKey||e.altKey)return;var t=e.target,tg=(t&&t.tagName)||'';if(/INPUT|TEXTAREA|SELECT/.test(tg)||(t&&t.isContentEditable))return;e.preventDefault();try{parent.postMessage({deckKey:e.key},'*')}catch(_){}},true)})();</script>
+<script>if(new URLSearchParams(location.search).get('cap'))document.body.classList.add('cap')</script></body>
+</html>

@@ -1169,6 +1169,7 @@ body.cap .jump{display:none}
 @media (prefers-reduced-motion:reduce){.ap *,.oc *,.hero .bagart,.hero .spark{animation:none!important}}
 
 .actions:has(>a.ghost){gap:10px;padding-bottom:12px}.actions>a.ghost{padding:8px 10px 6px}
+.ainote{display:flex;gap:8px;align-items:flex-start;margin:0 15px 12px;padding:10px 12px;border-radius:14px;background:#e6f6f1;border:1px solid #bfe7dc;font-size:12px;line-height:16px;color:#2c3a36}.ainote b{color:#0b6b59}
 </style>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
@@ -1303,6 +1304,7 @@ const STORES=[
   {id:'autozone',logo:'logo_autozone.png',name:'AutoZone',line:'Dora, Bourj Hammoud',kind:'Car parts',ic:'car',ll:[33.8952,35.5428]},
   {id:'spinneys',logo:'logo_spinneys.png',bg:'#1e1e1e',name:'Spinneys',line:'Achrafieh, Sassine Square',kind:'Supermarket',ic:'cart',ll:[33.8880,35.5216]},
   {id:'mazen',name:'Mazen Pharmacy',line:'Hamra, Bliss St.',kind:'Pharmacy',ic:'pill',ll:[33.8995,35.4815]},
+  {id:'abca',logo:'logo_abc.png',name:'ABC Achrafieh',line:'Achrafieh, Alfred Naccache Ave.',kind:'Department store',ic:'bag',ll:[33.8873,35.5234]},
   {id:'abc',logo:'logo_abc.png',name:'ABC Verdun',line:'Verdun, Rashid Karami St.',kind:'Department store',ic:'bag',ll:[33.8862,35.4858]},
 ];
 const ANY={id:'any',name:'Nearest store',line:'Your Butler picks the closest one that has it',kind:'',ic:'spark',ll:[33.8930,35.5050]};
@@ -1421,10 +1423,11 @@ function step2(){
     </div>
   </div></div>`;
 }
+function aiNote(){return S.ai?`<div class="ainote"><span>✨</span><span><b>Prepared with Ask Butler.</b> Check every detail and edit anything. Nothing is bought until you authorize.</span></div>`:''}
 function step3(){
   const s=store(),d=addr(S.drop),pm=PAY.find(x=>x.id===S.pay),it=items();
   const card=!cash();
-  return hero(3)+`<div class="services"><div class="panel">
+  return hero(3)+`<div class="services"><div class="panel">${aiNote()}
     <div class="sec">
       <div class="card dd">
         <div class="dd-h"><b>Request details</b><button data-a="edit1">Edit</button></div>
@@ -2092,7 +2095,8 @@ fxInit();
 const q=new URLSearchParams(location.search);
 document.querySelectorAll('.jump a').forEach(a=>a.classList.toggle('on',a.dataset.s===(q.get('screen')||'s1')));
 if(q.get('cap'))document.body.classList.add('cap');
-if(q.get('step')){S.items=defItems();S.store='autozone';S.est=1500000;S.step=Math.min(3,Math.max(1,+q.get('step')))}
+if(q.get('step')&&!q.get('ai')){S.items=defItems();S.store='autozone';S.est=1500000;S.step=Math.min(3,Math.max(1,+q.get('step')))}
+if(q.get('ai')){const w=q.get('ai'),AD={name:'Apple 20W USB-C power adapter',qty:1,photo:false},CB={name:'Apple USB-C charge cable, 1 m',qty:1,photo:false};S.items=w==='both'?[AD,CB]:w==='cable'?[CB]:[AD];S.store='abca';S.est=2240000;S.drop=['makan','work','lara'].includes(q.get('drop'))?q.get('drop'):'makan';S.ai=true;S.step=Math.min(3,Math.max(1,+(q.get('step')||3)));if(window.self!==window.top)window.BH_HOME='butler-home.html?nointro&only=ai'}
 render();
 (function demo(sc){if(!sc)return;
   const fill=()=>{S.items=defItems();S.store='autozone';S.est=1500000};
