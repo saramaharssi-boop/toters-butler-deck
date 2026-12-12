@@ -100,6 +100,7 @@ body.cap{padding:0;display:block;min-height:0}body.cap .side{display:none}body.c
 .av.drv,.art.drv{background:#dff5ee url(toters-ref/df/rider.png) no-repeat;background-size:230%;background-position:52% 12%;border:2px solid #fff;box-shadow:0 0 0 1.5px #00c7a5}.hi .art.drv{width:92px;height:92px;box-shadow:0 0 0 3px #00c7a5,0 10px 24px rgba(0,134,111,.18)}.req .rr{cursor:pointer}.req.old{opacity:.55;pointer-events:none}.req.old .cta,.req.old .e,.req.old .fine{display:none}.ab{padding:10px 14px;display:flex;flex-direction:column;gap:6px}.al{display:flex;justify-content:space-between;gap:10px;font-size:12.5px;color:var(--sub)}.al b{color:var(--ink)}.al.tot{border-top:1px solid var(--line);padding-top:7px;font-size:13.5px;color:var(--ink);font-weight:600}.al.tot b{color:var(--orange)}.ah{margin:2px 0 4px;font-size:11px;line-height:15px;color:var(--sub)}.pm{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:12px;padding:9px 11px;text-align:left;width:100%}.pm .k{font-size:11.5px;color:var(--sub)}.pm b{flex:1;font-size:12.5px}.pm .e{font-size:11.5px;font-weight:600;color:var(--green)}.fine{margin:8px 0 0;font-size:10.5px;color:#7b8790;text-align:center}.cta.loading{opacity:.85}.spin{width:20px;height:20px;border:2.5px solid rgba(255,255,255,.4);border-top-color:#fff;border-radius:50%;display:inline-block;animation:sp .8s linear infinite}@keyframes sp{to{transform:rotate(360deg)}}.chips .cta.trk{display:block;width:auto;flex:1}.perm{padding-left:36px}
 .picks{gap:10px}.pick{display:flex;align-items:center;gap:12px;padding:14px 14px;border-radius:20px;background:#fff;border:1.5px solid #bfe7dc;text-align:left;width:100%}.pick .pk{font-size:26px;width:44px;height:44px;border-radius:14px;background:#eefaf6;display:flex;align-items:center;justify-content:center;flex:0 0 auto}.pick b{display:block;font-size:15.5px;letter-spacing:-.2px}.pick small{font-size:12px;color:var(--sub)}.pick>span:nth-child(2){flex:1}.pick .go{width:30px;height:30px;border-radius:50%;background:#f2f5f4;display:flex;align-items:center;justify-content:center}.pick .go img{width:16px}
 .fine.lk{display:block;width:100%;font-size:12px;font-weight:600;color:var(--green);margin-top:10px}
+.concept{margin-top:10px;font-size:10.5px;font-weight:600;color:#7b8790;background:#eef2f1;border-radius:20px;padding:4px 10px}
 </style>
 </head>
 <body>
@@ -185,13 +186,17 @@ function parse(t){
   return out;
 }
 const AFF=/^\s*(yes|yeah|yep|yup|ya|ok|okay|k|sure|correct|right|confirm(ed)?|done|no|nope|nah|nothing( else)?|that'?s (it|all)|thats (it|all)|that is (it|all)|only (this|that|these|those|it)|just (this|that|these|those)|all good|good|perfect|go ahead|fine|that'?s fine)\b/i;
-function isAff(t){if(!AFF.test(t))return false;const rest=t.replace(AFF,'').replace(/^[\s,.!]+/,'');return !rest||!parse(rest).items.length}
+const CONF=["thats it","that it","thats all","that all","that is it","that is all","its it","thats everything","only this","only that","only these","just this","just that","just these","nothing","nothing else","nothing more","no","nope","nah","no thanks","no thank you","yes","yeah","yep","yup","ya","yes thats it","yes thats all","ok","okay","k","sure","done","im done","confirm","confirmed","correct","right","fine","its fine","thats fine","good","all good","perfect","go ahead","thats it thanks","no thats it","no thats all","no more","none","enough","finish","finished"];
+function lev(a,b){const m=a.length,n=b.length;if(Math.abs(m-n)>2)return 9;const d=Array.from({length:m+1},(_,i)=>[i]);for(let j=1;j<=n;j++)d[0][j]=j;for(let i=1;i<=m;i++)for(let j=1;j<=n;j++)d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1));return d[m][n]}
+function isAff(t){const z=t.toLowerCase().replace(/[’']/g,'').replace(/[^a-z\s]/g,' ').replace(/\s+/g,' ').trim();if(!z)return false;
+  const zz=z.replace(/ /g,'');for(const p of CONF){const pp=p.replace(/ /g,'');const tol=pp.length>=6?2:pp.length>=4?1:0;if(z===p||lev(zz,pp)<=tol)return true}
+  if(AFF.test(t)){const rest=t.replace(AFF,'').replace(/^[\s,.!]+/,'');return !rest||!parse(rest).items.length}return false}
 function placeOf(t){const s=t.toLowerCase();return /\b(home|makan|house)\b/.test(s)?'makan':/\b(work|office)\b/.test(s)?'work':/\blara/.test(s)?'lara':/\b(here|current|my location)\b/.test(s)?'here':null}
 
 /* ---------- conversation ---------- */
 function intro(){
   chat.innerHTML='';st.chosen=null;st.stage='idle';st.R=null;
-  add(`<div class="art drv"></div><h2>What do you <em>need?</em></h2><p>Tell me in your own words, by voice or with a photo. I’ll take care of the details.</p>`,'hi');
+  add(`<div class="art drv"></div><h2>What do you <em>need?</em></h2><p>Tell me in your own words, by voice or with a photo. I’ll take care of the details.</p><span class="concept">Concept prototype · not a fully working chat</span>`,'hi');
   add(`<button class="pick" data-a="svc" data-v="buy"><span class="pk">🛍️</span><span><b>Buy something</b><small>We buy it for you and bring it over</small></span><span class="go"><img src="toters-ref/bh2/arrow.svg" alt=""></span></button><button class="pick" data-a="svc" data-v="deliver"><span class="pk">📦</span><span><b>Deliver your stuff</b><small>You already have it, we send it</small></span><span class="go"><img src="toters-ref/bh2/arrow.svg" alt=""></span></button>`,'sugg picks');
   add(`Or just type below. Prefer the usual way? <a href="deliver-flow.html" data-m>Deliver</a> · <a href="buy-flow.html" data-m>Buy</a>`,'manual');
 }
@@ -268,7 +273,7 @@ async function review(){clearChips();chat.querySelectorAll('.req').forEach(x=>x.
     :`<div class="al"><span>${esc(listTxt(R.items.map(i=>i.name)))} · ${PL[R.pickup][1]} → ${PL[R.drop][1]}</span><b></b></div><div class="al tot"><span>Delivery fee</span><b>${fmt(f)}</b></div>`;
   add(`<div class="rh"><b>${R.svc==='buy'?'Authorize request':'Confirm &amp; pay'}</b>${svcPill(R.svc)}</div><div class="ab">${lines}
     <button class="pm" data-a="paym"><span class="k">Pay with</span><b>${PAY[st.pay]}</b><span class="e">Change</span></button></div>
-    <div class="rf"><button class="cta" data-a="auth">${R.svc==='buy'?'Authorize '+fmt(R.budget.v+f):'Place order · '+fmt(f)}</button><button class="fine lk" data-a="reedit">Edit request</button><p class="fine">By authorizing you agree to the hold. Cancel free until your Butler starts.</p></div>`,'req auth');
+    <div class="rf"><button class="cta" data-a="auth">${R.svc==='buy'?'Authorize '+fmt(R.budget.v+f):'Place order · '+fmt(f)}</button><button class="fine lk" data-a="reedit">Edit request</button><p class="fine">${R.svc==='buy'?'By authorizing you agree to the hold. Cancel free until your Butler starts.':'Cancel free until a driver is assigned.'}</p></div>`,'req auth');
 }
 async function auth(btn){if(st.busy)return;st.busy=true;btn.classList.add('loading');btn.innerHTML='<span class="spin"></span>';
   await new Promise(r=>setTimeout(r,CAP?0:1100));st.busy=false;btn.closest('.req').classList.add('old');clearChips();
