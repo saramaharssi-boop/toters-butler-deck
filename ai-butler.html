@@ -132,6 +132,22 @@ body.cap{padding:0;display:block;min-height:0}body.cap .side{display:none}body.c
 .mojo[data-m=think] .fx::before{content:"…";position:absolute;left:84px;top:-4px;font:800 18px Inter;color:#fff;background:#00866f;border-radius:12px;padding:0 8px 6px}
 @media (prefers-reduced-motion:reduce){.mojo *,.mojo .fx::before,.mojo .fx::after{animation:none!important}}
 
+
+.mojo .fx{display:none}
+.mojo .face.fc2{background:#dff5ee;overflow:hidden;transform:none!important;filter:none!important;animation:none!important}
+.fsv{position:absolute;left:-67.6%;top:-15.5%;width:230%;height:229%}
+.fsv .f{display:none}.fsv *{transform-box:fill-box;transform-origin:center}
+.mojo[data-m=hi] .e-open,.mojo[data-m=hi] .m-smile,.mojo[data-m=laugh] .e-happy,.mojo[data-m=laugh] .m-laugh,.mojo[data-m=sleep] .e-sleep,.mojo[data-m=sleep] .m-o,.mojo[data-m=think] .e-up,.mojo[data-m=think] .m-flat{display:inline}
+.blink{animation:fBlink 3.2s infinite}
+@keyframes fBlink{0%,44%,52%,100%{transform:scaleY(1)}48%{transform:scaleY(.1)}}
+.jaw{transform-origin:50% 0;animation:fLaugh .5s ease-in-out infinite}
+@keyframes fLaugh{0%,100%{transform:scaleY(1)}50%{transform:scaleY(.6)}}
+.breath{animation:fBreath 2.4s ease-in-out infinite}
+@keyframes fBreath{0%,100%{transform:scale(.7)}50%{transform:scale(1.15)}}
+.look{animation:fLook 1.6s ease-in-out infinite}
+@keyframes fLook{0%,100%{transform:translateX(-2px)}50%{transform:translateX(3px)}}
+.mojo[data-m=sleep] .blob{opacity:.6}
+@media (prefers-reduced-motion:reduce){.fsv *{animation:none!important}}
 </style>
 </head>
 <body>
@@ -227,7 +243,17 @@ function placeOf(t){const s=t.toLowerCase();return /\b(home|makan|house)\b/.test
 /* ---------- conversation ---------- */
 function intro(){
   chat.innerHTML='';st.chosen=null;st.stage='idle';st.R=null;
-  add(`<div class="mojo" id="mojo" data-m="hi"><div class="blob"></div><div class="face"></div><span class="fx"></span></div><h2>What do you <em>need?</em></h2><p>Tell me in your own words, by voice or with a photo. I’ll take care of the details.</p><span class="concept">Concept prototype · not a fully working chat</span>`,'hi');
+  add(`<div class="mojo" id="mojo" data-m="hi"><div class="blob"></div><div class="face fc2"><svg class="fsv" viewBox="0 0 651 648"><image href="toters-ref/df/rider.png" width="651" height="648"/>
+<g fill="#f8b78e"><ellipse cx="287" cy="150" rx="16" ry="11"/><ellipse cx="335" cy="149" rx="17" ry="11"/><ellipse cx="311" cy="192" rx="29" ry="13"/></g>
+<g class="f e-open"><g class="blink"><ellipse cx="287" cy="150" rx="5" ry="7.5" fill="#1d1d1d"/><circle cx="289" cy="146.5" r="2" fill="#fff"/><ellipse cx="335" cy="149" rx="5" ry="7.5" fill="#1d1d1d"/><circle cx="337" cy="145.5" r="2" fill="#fff"/></g></g>
+<g class="f e-up"><g class="look"><ellipse cx="287" cy="148" rx="5" ry="7" fill="#1d1d1d"/><circle cx="288.5" cy="144" r="2" fill="#fff"/><ellipse cx="335" cy="147" rx="5" ry="7" fill="#1d1d1d"/><circle cx="336.5" cy="143" r="2" fill="#fff"/></g></g>
+<g class="f e-happy" fill="none" stroke="#1d1d1d" stroke-width="4.5" stroke-linecap="round"><path d="M278 154Q287 142 296 154"/><path d="M325 153Q335 141 346 153"/></g>
+<g class="f e-sleep" fill="none" stroke="#1d1d1d" stroke-width="4" stroke-linecap="round"><path d="M278 150Q287 157 296 150"/><path d="M325 149Q335 156 346 149"/></g>
+<g class="f m-smile"><path d="M289 186Q311 205 334 182Q311 194 289 186Z" fill="#fff" stroke="#8a2c16" stroke-width="3" stroke-linejoin="round"/></g>
+<g class="f m-laugh"><g class="jaw"><path d="M290 184Q311 187 333 182Q331 207 311 208Q292 207 290 184Z" fill="#7a2414"/><ellipse cx="311" cy="202" rx="10" ry="4.5" fill="#e8735a"/><path d="M292 185Q311 188 331 183L330 189Q311 192 293 190Z" fill="#fff"/></g></g>
+<g class="f m-o"><ellipse class="breath" cx="311" cy="193" rx="4.5" ry="5.5" fill="#7a2414"/></g>
+<g class="f m-flat"><path d="M301 193Q311 190 321 192" fill="none" stroke="#8a2c16" stroke-width="3" stroke-linecap="round"/></g>
+</svg></div></div><h2>What do you <em>need?</em></h2><p>Tell me in your own words, by voice or with a photo. I’ll take care of the details.</p><span class="concept">Concept prototype · not a fully working chat</span>`,'hi');
   add(`<button class="pick" data-a="svc" data-v="buy"><span class="pk">🛍️</span><span><b>Buy something</b><small>We buy it for you and bring it over</small></span><span class="go"><img src="toters-ref/bh2/arrow.svg" alt=""></span></button><button class="pick" data-a="svc" data-v="deliver"><span class="pk">📦</span><span><b>Deliver your stuff</b><small>You already have it, we send it</small></span><span class="go"><img src="toters-ref/bh2/arrow.svg" alt=""></span></button>`,'sugg picks');
   add(`Or just type below. Prefer the usual way? <a href="deliver-flow.html" data-m>Deliver</a> · <a href="buy-flow.html" data-m>Buy</a>`,'manual');
 }
