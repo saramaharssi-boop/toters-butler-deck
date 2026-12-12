@@ -1567,6 +1567,7 @@ if(location.hash.includes('figmacapture')){const sc=document.createElement('scri
 if(q.get('step')&&!q.get('ai')){S.pickup='lara';S.desc='Laptop charger';S.step=Math.min(3,Math.max(1,+q.get('step')))}
 if(q.get('ai')==='keys'){S.pickup=['makan','work'].includes(q.get('pickup'))?q.get('pickup'):'makan';S.drop='lara';S.cat='personal';S.desc='House keys';S.ai=true;S.step=Math.min(3,Math.max(1,+(q.get('step')||3)));if(window.self!==window.top)window.BH_HOME='butler-home.html?nointro&only=ai'}
 render();
+if(q.get('ai')&&q.get('track')){S.step=3;render();startTrack({step:'finding'})}
 // demo deep-links: ?screen=...  (used to capture every state)
 (function demo(sc){if(!sc)return;
   const fill=()=>{S.pickup='lara';S.desc='Laptop charger';};

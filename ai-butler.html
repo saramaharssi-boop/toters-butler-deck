@@ -97,6 +97,9 @@ a{color:inherit;text-decoration:none}
 @media (max-width:1100px){.side{display:none}}
 body.cap{padding:0;display:block;min-height:0}body.cap .side{display:none}body.cap .phone{width:390px;height:844px;border:0;border-radius:0;box-shadow:none}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px;width:100%}.two div{background:#fff;border:1px solid var(--line);border-radius:14px;padding:9px 10px;text-align:left}.two b{display:block;font-size:12.5px}.two span{font-size:11px;color:var(--sub)}.sk{font-size:10.5px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;color:#7b8790;padding:2px 2px 0}.sugg .chip span:not(.svp){flex:1}.svp{font-size:10px;font-weight:700;padding:3px 7px;border-radius:20px;white-space:nowrap;flex:0 0 auto}.svp.buy{background:#fff1e7;color:#c9500b}.svp.deliver{background:#e6f6f1;color:#0b6b59}.det{display:flex;align-items:center;gap:8px;margin-top:8px}.det .svp{font-size:11px;padding:4px 9px}.sw{font-size:11px;font-weight:600;color:var(--sub);text-decoration:underline}
+.av.drv,.art.drv{background:#dff5ee url(toters-ref/df/rider.png) no-repeat;background-size:230%;background-position:52% 12%;border:2px solid #fff;box-shadow:0 0 0 1.5px #00c7a5}.hi .art.drv{width:92px;height:92px;box-shadow:0 0 0 3px #00c7a5,0 10px 24px rgba(0,134,111,.18)}.req .rr{cursor:pointer}.req.old{opacity:.55;pointer-events:none}.req.old .cta,.req.old .e,.req.old .fine{display:none}.ab{padding:10px 14px;display:flex;flex-direction:column;gap:6px}.al{display:flex;justify-content:space-between;gap:10px;font-size:12.5px;color:var(--sub)}.al b{color:var(--ink)}.al.tot{border-top:1px solid var(--line);padding-top:7px;font-size:13.5px;color:var(--ink);font-weight:600}.al.tot b{color:var(--orange)}.ah{margin:2px 0 4px;font-size:11px;line-height:15px;color:var(--sub)}.pm{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:12px;padding:9px 11px;text-align:left;width:100%}.pm .k{font-size:11.5px;color:var(--sub)}.pm b{flex:1;font-size:12.5px}.pm .e{font-size:11.5px;font-weight:600;color:var(--green)}.fine{margin:8px 0 0;font-size:10.5px;color:#7b8790;text-align:center}.cta.loading{opacity:.85}.spin{width:20px;height:20px;border:2.5px solid rgba(255,255,255,.4);border-top-color:#fff;border-radius:50%;display:inline-block;animation:sp .8s linear infinite}@keyframes sp{to{transform:rotate(360deg)}}.chips .cta.trk{display:block;width:auto;flex:1}.perm{padding-left:36px}
+.picks{gap:10px}.pick{display:flex;align-items:center;gap:12px;padding:14px 14px;border-radius:20px;background:#fff;border:1.5px solid #bfe7dc;text-align:left;width:100%}.pick .pk{font-size:26px;width:44px;height:44px;border-radius:14px;background:#eefaf6;display:flex;align-items:center;justify-content:center;flex:0 0 auto}.pick b{display:block;font-size:15.5px;letter-spacing:-.2px}.pick small{font-size:12px;color:var(--sub)}.pick>span:nth-child(2){flex:1}.pick .go{width:30px;height:30px;border-radius:50%;background:#f2f5f4;display:flex;align-items:center;justify-content:center}.pick .go img{width:16px}
+.fine.lk{display:block;width:100%;font-size:12px;font-weight:600;color:var(--green);margin-top:10px}
 </style>
 </head>
 <body>
@@ -145,79 +148,123 @@ const SC={
    q:'Where should the driver <b>pick them up</b>?',pick:true,opts:[['makan','Makan','From Makan.'],['work','Work','From Work.']],
    items:{}}
 };
-const st={sc:null,opt:null,drop:null,busy:false};
-const AV='<span class="av"><img src="toters-ref/bh2/bag.svg" alt=""></span>';
+const st={sc:null,busy:false,wait:null,R:null,pay:'visa'};
+const AV='<span class="av drv"></span>';
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const fmt=n=>'LBP '+Math.round(n).toLocaleString('en-US');
+const r5=n=>Math.round(n/5000)*5000;
+const hsum=t=>t.split('').reduce((a,c)=>a+c.charCodeAt(0),0);
+const PAY={visa:'Visa •••• 2202',mc:'Mastercard •••• 8841',apple:'Apple Pay',cash:'Cash on delivery'};
+const STORE={abca:['ABC Achrafieh','Achrafieh, Alfred Naccache Ave.'],any:['Nearest store','Your Butler picks the closest one that has it'],mazen:['Mazen Pharmacy','Hamra, Bliss St.'],anyph:['Nearest open pharmacy','Your Butler picks the closest one']};
 function add(html,cls){const d=document.createElement('div');d.className=(cls||'')+' in';d.innerHTML=html;chat.appendChild(d);chat.scrollTop=chat.scrollHeight;return d}
 function me(t,photo){return add(`<div class="b">${photo?`<div class="ph"><i>${PLUG}</i><span>Photo</span></div>`:''}${esc(t)}</div>`,'row me')}
 function bot(html){return add(`${AV}<div class="b">${html}</div>`,'row bot')}
 function think(ms){st.busy=true;const t=add(`${AV}<div class="b typing"><i></i><i></i><i></i></div>`,'row bot');return new Promise(r=>setTimeout(()=>{t.remove();st.busy=false;r()},CAP?0:ms))}
 function clearChips(){chat.querySelectorAll('.chips,.sugg,.places,.manual,.perm').forEach(x=>x.remove())}
 function svcPill(k){const v=SVC[k];return `<span class="svp ${k}">${v.ic} ${v.n}</span>`}
+function chips(list){add(list.map(o=>`<button class="chip" data-a="${o[0]}" data-v="${o[1]}">${o[2]}</button>`).join(''),'chips')}
+function placeBtns(act,ids,extra){add(ids.map(p=>`<button class="place" data-a="${act}" data-v="${p}"><span class="pi">${PL[p][0]}</span><span><b>${PL[p][1]}</b><small>${PL[p][2]}</small></span></button>`).join('')
+  +`<button class="place" data-a="${act}" data-v="here"><span class="pi">📍</span><span><b>Use my current location</b><small>Achrafieh, Sassine Square</small></span></button><button class="place alt" data-a="typeaddr" data-v="${act}">Type an address</button>`,'places');add(`🔒 From your saved places`,'perm')}
+PL.here=['📍','Current location','Achrafieh, Sassine Square'];
 function intro(){
-  chat.innerHTML='';
-  add(`<div class="art"><img src="toters-ref/bh2/bag.svg" alt=""></div><h2>What do you <em>need?</em></h2><p>Tell me in your own words, by voice or with a photo. I’ll pick the right service and take care of the details.</p>
-   <div class="two"><div><b>🛍️ Buy something</b><span>We buy it for you</span></div><div><b>📦 Deliver your stuff</b><span>You already have it</span></div></div>`,'hi');
-  add(`<span class="sk">Try saying</span><button class="chip" data-a="go" data-v="charger"><i>🔌</i><span>iPhone 15 charger near ABC Achrafieh, $25 budget</span>${svcPill('buy')}</button><button class="chip" data-a="go" data-v="keys"><i>🔑</i><span>Send my keys to Lara’s place</span>${svcPill('deliver')}</button><button class="chip" data-a="go" data-v="panadol"><i>💊</i><span>Pick up Panadol from the pharmacy</span>${svcPill('buy')}</button>`,'sugg');
-  add(`Prefer to do it yourself? <a href="deliver-flow.html" data-m>Deliver your stuff</a> · <a href="buy-flow.html" data-m>Buy something</a>`,'manual');
+  chat.innerHTML='';st.chosen=null;
+  add(`<div class="art drv"></div><h2>What do you <em>need?</em></h2><p>Tell me in your own words, by voice or with a photo. I’ll take care of the details.</p>`,'hi');
+  add(`<button class="pick" data-a="svc" data-v="buy"><span class="pk">🛍️</span><span><b>Buy something</b><small>We buy it for you and bring it over</small></span><span class="go"><img src="toters-ref/bh2/arrow.svg" alt=""></span></button><button class="pick" data-a="svc" data-v="deliver"><span class="pk">📦</span><span><b>Deliver your stuff</b><small>You already have it, we send it</small></span><span class="go"><img src="toters-ref/bh2/arrow.svg" alt=""></span></button>`,'sugg picks');
+  add(`Or just type below. Prefer the usual way? <a href="deliver-flow.html" data-m>Deliver</a> · <a href="buy-flow.html" data-m>Buy</a>`,'manual');
+}
+const EX={buy:[['charger','🔌','iPhone 15 charger near ABC Achrafieh, $25 budget'],['panadol','💊','Pick up Panadol from the pharmacy']],deliver:[['keys','🔑','Send my keys to Lara’s place']]};
+async function choose(v){clearChips();st.chosen=v;me(SVC[v].n+'.');await think(800);
+  bot(v==='buy'?'What should I buy? Say it your way, or try one of these:':'What are you sending, and where? Say it your way, or try this:');
+  add(`<span class="sk">Try saying</span>`+EX[v].map(e=>`<button class="chip" data-a="go" data-v="${e[0]}"><i>${e[1]}</i><span>${e[2]}</span></button>`).join(''),'sugg');
+}
+function newReq(k){
+  if(k==='keys')return {svc:'deliver',item:'House keys',cat:'Personal item',pickup:'makan',drop:'lara',when:'Now'};
+  if(k==='panadol')return {svc:'buy',opt:'extra1',store:'mazen',drop:'makan',budget:500000,budgetL:'Up to LBP 500,000'};
+  return {svc:'buy',opt:null,store:'abca',drop:'makan',budget:2240000,budgetL:'Up to $25'};
 }
 async function start(k,text,photo){
-  const c=SC[k];st.sc=k;clearChips();me(text||c.msg,photo);await think(1300);
-  bot(`${photo?'That looks like a 20W USB-C power adapter. ':''}This is a <b>${SVC[c.svc].n}</b> request. ${c.why==='You already have the item'?'You already have the item, so a driver picks it up and drops it off.':'You want it bought, so your Butler shops for it.'}
+  const c=SC[k];st.sc=k;st.R=newReq(k);clearChips();me(text||c.msg,photo);await think(1300);
+  if(st.chosen===c.svc)bot(`${photo?'That looks like a 20W USB-C power adapter. ':''}Got it.<div class="tags">${c.tags.map(t=>`<span>${t}</span>`).join('')}</div>`);
+  else bot(`${photo?'That looks like a 20W USB-C power adapter. ':''}This is a <b>${SVC[c.svc].n}</b> request. ${c.svc==='deliver'?'You already have the item, so a driver picks it up and drops it off.':'You want it bought, so your Butler shops for it.'}
     <div class="det">${svcPill(c.svc)}<a class="sw" href="${c.svc==='buy'?'deliver-flow.html':'buy-flow.html'}">Not right? Switch</a></div><div class="tags">${c.tags.map(t=>`<span>${t}</span>`).join('')}</div>`);
-  if(c.pick){st.opt='makan';await think(900);return card()}
-  await think(900);
-  bot(c.q);
-  if(c.pick)add(c.opts.map(o=>`<button class="place" data-a="opt" data-v="${o[0]}"><span class="pi">${PL[o[0]][0]}</span><span><b>${PL[o[0]][1]}</b><small>${PL[o[0]][2]}</small></span></button>`).join('')+`<button class="place alt" data-a="opt" data-v="ask">Somewhere else</button>`,'places'),permNote();
-  else add(c.opts.map(o=>`<button class="chip" data-a="opt" data-v="${o[0]}">${o[1]}</button>`).join(''),'chips');
+  if(k==='charger'){await think(900);bot(c.q);chips(c.opts.map(o=>['opt',o[0],o[1]]));return}
+  await think(900);card(true);
 }
-function permNote(){add(`<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#7b8790" stroke-width="2.4"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>From your saved places`,'perm')}
-function url(step){const c=SC[st.sc];
-  if(c.svc==='deliver')return `deliver-flow.html?ai=keys&pickup=${st.opt==='ask'?'makan':st.opt}${step?'&step='+step:''}`;
-  const ai=st.sc==='charger'?st.opt:'panadol-'+st.opt;return `buy-flow.html?ai=${ai}&drop=${st.drop==='ask'?'makan':st.drop}${step?'&step='+step:''}`}
-async function onOpt(v){
-  const c=SC[st.sc];st.opt=v;clearChips();
-  if(c.pick){
-    if(v==='ask'){me('Somewhere else.');await think(800);bot(`No problem. I’ve filled in the item and drop-off. Set the pick-up on the next screen.`);await think(700);location.href=url(1);return}
-    me(c.opts.find(o=>o[0]===v)[2]);await think(1300);return card()}
-  me(c.opts.find(o=>o[0]===v)[2]);await think(1100);st.drop='makan';return card();
-  bot(c.placeQ);
-  add(c.places.map(p=>`<button class="place" data-a="drop" data-v="${p}"><span class="pi">${PL[p][0]}</span><span><b>${PL[p][1]}</b><small>${PL[p][2]}</small></span></button>`).join('')+`<button class="place alt" data-a="drop" data-v="ask">Somewhere else</button>`,'places');permNote();
-}
-async function onDrop(v){
-  st.drop=v;clearChips();
-  if(v==='ask'){me('Somewhere else.');await think(800);bot(`No problem. I’ve filled in your items and store. Pick the address on the next screen.`);await think(700);location.href=url(2);return}
-  me(PL[v][1]+'.');await think(1300);card();
-}
-function card(){const c=SC[st.sc];
-  bot(`Here’s your request. I used ${c.svc==='deliver'?'<b>Makan</b>, your usual address, for pick-up':'<b>Makan</b>, your usual address'}. Tap Edit to change anything.`);
+async function onOpt(v){const c=SC[st.sc];st.R.opt=v;clearChips();me(c.opts.find(o=>o[0]===v)[2]);await think(1100);card(true)}
+function itemsOf(){const R=st.R,c=SC[st.sc];return R.svc==='deliver'?[R.item]:c.items[R.opt]}
+function fee(){const R=st.R;if(R.svc==='deliver'){const k=Math.round((2.2+(hsum(R.pickup+R.drop)%55)/10)*10)/10;return r5(90000+k*14000)}
+  const k=Math.round((2.6+(hsum((R.store==='any'?'any':R.store)+R.drop)%55)/10)*10)/10;return r5(90000+k*14000)}
+function addrTxt(id){const p=PL[id];return [p[1],p[2]]}
+function row(k,v,sub,ed){return `<button class="rr" data-a="edit" data-v="${ed}"><span class="k">${k}</span><span class="v">${v}${sub?`<small>${sub}</small>`:''}</span><span class="e">Edit</span></button>`}
+function card(first){
+  chat.querySelectorAll('.req').forEach(x=>x.classList.add('old'));
+  const R=st.R,c=SC[st.sc];
+  bot(first?`Here’s your request. I used <b>${PL[R.svc==='deliver'?R.pickup:R.drop][1]}</b>, your usual address${R.svc==='deliver'?' for pick-up':''}. Tap Edit to change anything here.`:'Updated. Here’s your request.');
   let rows;
-  if(c.svc==='deliver'){const p=PL[st.opt];rows=`<a class="rr" href="${url(2)}"><span class="k">Item</span><span class="v">House keys<small>Personal item</small></span><span class="e">Edit</span></a>
-    <a class="rr" href="${url(1)}"><span class="k">Pick up</span><span class="v">${p[1]}<small>${p[2]}</small></span><span class="e">Edit</span></a>
-    <a class="rr" href="${url(1)}"><span class="k">Deliver to</span><span class="v">Lara’s place<small>Ras Al Nabeh · Lara · +961 71 234 567</small></span><span class="e">Edit</span></a>
-    <a class="rr" href="${url(2)}"><span class="k">When</span><span class="v">Now<small>Fee shown before you pay</small></span><span class="e">Edit</span></a>`}
-  else{const w=PL[st.drop];rows=`<a class="rr" href="${url(1)}"><span class="k">Items</span><span class="v">${c.items[st.opt].join('<br>')}</span><span class="e">Edit</span></a>
-    <a class="rr" href="${url(2)}"><span class="k">Buy from</span><span class="v">${c.store[0]}<small>${c.store[1]}</small></span><span class="e">Edit</span></a>
-    <a class="rr" href="${url(2)}"><span class="k">Deliver to</span><span class="v">${w[1]}<small>${w[2]} · Now</small></span><span class="e">Edit</span></a>
-    <a class="rr" href="${url(3)}"><span class="k">Budget</span><span class="v">${c.budget[0]}<small>${c.budget[1]}</small></span><span class="e">Edit</span></a>`}
-  add(`<div class="rh"><b>Your request</b>${svcPill(c.svc)}</div>${rows}
-    <div class="rf"><div class="note"><span>🔒</span><span>${c.svc==='buy'?'Nothing is bought or charged until you authorize on the next screen.':'Nothing is charged until you confirm on the next screen.'}</span></div><a class="cta" href="${url(3)}">${c.svc==='buy'?'Review &amp; authorize':'Review &amp; pay'}</a></div>`,'req');
+  if(R.svc==='deliver'){const p=addrTxt(R.pickup),d=addrTxt(R.drop);rows=row('Item',esc(R.item),R.cat,'item')+row('Pick up',p[0],p[1],'pickup')+row('Deliver to',d[0],d[1],'drop')+row('When',R.when,'Fee '+fmt(fee()),'when')}
+  else{const s=STORE[R.store],d=addrTxt(R.drop);rows=row('Items',itemsOf().join('<br>'),'','opt')+row('Buy from',s[0],s[1],'store')+row('Deliver to',d[0],d[1]+' · Now','drop')+row('Budget',R.budgetL,'About '+fmt(R.budget)+' for the items','budget')}
+  add(`<div class="rh"><b>Your request</b>${svcPill(R.svc)}</div>${rows}<div class="rf"><button class="cta" data-a="review">${R.svc==='buy'?'Review &amp; authorize':'Review &amp; pay'}</button></div>`,'req');
 }
-async function onOther(t){clearChips();me(t);await think(900);bot(`In this prototype, try one of the examples. Anything you need bought becomes <b>Buy something</b>; anything you already have becomes <b>Deliver your stuff</b>.`);add(`<button class="chip" data-a="go" data-v="charger">iPhone 15 charger</button><button class="chip" data-a="go" data-v="keys">Send my keys</button><button class="chip" data-a="go" data-v="panadol">Panadol</button>`,'chips')}
+const EDQ={
+ drop:'Where should I bring it?',pickup:'Where should the driver pick it up?',
+ opt:()=>SC[st.sc].q,store:'Which store?',budget:'What’s your budget for the items?',when:'When should we send it?',item:'What are you sending?'};
+async function onEdit(v){if(document.querySelector('.req.old ~ .req')&&false)return;clearChips();
+  const R=st.R;const q=typeof EDQ[v]==='function'?EDQ[v]():EDQ[v];await think(500);bot(q);st.wait=null;
+  if(v==='drop'||v==='pickup')placeBtns(v,['makan','work','lara'].filter(x=>!(R.svc==='deliver'&&x===(v==='drop'?R.pickup:R.drop))));
+  else if(v==='opt')chips(SC[st.sc].opts.map(o=>['opt2',o[0],o[1]]));
+  else if(v==='store')chips(st.sc==='panadol'?[['store','mazen','Mazen Pharmacy'],['store','anyph','Nearest open pharmacy']]:[['store','abca','ABC Achrafieh'],['store','any','Nearest store that has it']]);
+  else if(v==='budget')chips(st.sc==='panadol'?[['bud','300000|Up to LBP 300,000','LBP 300,000'],['bud','500000|Up to LBP 500,000','LBP 500,000'],['bud','800000|Up to LBP 800,000','LBP 800,000']]:[['bud','1790000|Up to $20','$20'],['bud','2240000|Up to $25','$25'],['bud','2685000|Up to $30','$30']]);
+  else if(v==='when')chips([['when','Now','Now'],['when','Today · 6:00–6:30 PM','Later today'],['when','Tomorrow · 9:00–9:30 AM','Tomorrow morning']]);
+  else if(v==='item'){chips([['itm','House keys|Personal item','Keys'],['itm','Signed documents|Documents','Documents']]);st.wait='item'}
+}
+async function done(t){me(t);await think(800);card(false)}
+async function setAddr(field,id,label){clearChips();st.R[field]=id;await done(label||PL[id][1]+'.')}
+function typeAddr(field){clearChips();st.wait='addr:'+field;bot('Type the address, with the building and floor.');inp.focus()}
+async function review(){clearChips();chat.querySelectorAll('.req').forEach(x=>x.classList.add('old'));const R=st.R;await think(700);
+  const f=fee();const pay=PAY[st.pay];
+  bot(R.svc==='buy'?'Last check before your Butler starts.':'Last check before we send a driver.');
+  const lines=R.svc==='buy'?`<div class="al"><span>Items, up to</span><b>${fmt(R.budget)}</b></div><div class="al"><span>Delivery fee</span><b>${fmt(f)}</b></div><div class="al tot"><span>Hold on your card</span><b>${fmt(R.budget+f)}</b></div><p class="ah">Held, not charged. You pay the receipt total plus the fee. If the price is higher, your Butler asks first.</p>`
+    :`<div class="al"><span>${esc(R.item)} · ${PL[R.pickup][1]} → ${PL[R.drop][1]}</span><b></b></div><div class="al tot"><span>Delivery fee</span><b>${fmt(f)}</b></div>`;
+  add(`<div class="rh"><b>${R.svc==='buy'?'Authorize request':'Confirm &amp; pay'}</b>${svcPill(R.svc)}</div><div class="ab">${lines}
+    <button class="pm" data-a="paym"><span class="k">Pay with</span><b>${pay}</b><span class="e">Change</span></button></div>
+    <div class="rf"><button class="cta" data-a="auth">${R.svc==='buy'?'Authorize '+fmt(R.budget+f):'Place order · '+fmt(f)}</button><button class="fine lk" data-a="reedit">Edit request</button><p class="fine">By authorizing you agree to the hold. Cancel free until your Butler starts.</p></div>`,'req auth');
+}
+async function auth(btn){if(st.busy)return;st.busy=true;btn.classList.add('loading');btn.innerHTML='<span class="spin"></span>';
+  await new Promise(r=>setTimeout(r,CAP?0:1100));st.busy=false;btn.closest('.req').classList.add('old');clearChips();
+  const R=st.R;await think(600);
+  bot(R.svc==='buy'?`✅ <b>Request placed.</b> Order #BT-48213. Your Butler is heading to ${STORE[R.store][0]}. I’ll ask you before any price change.`:`✅ <b>Order placed.</b> A driver is on the way to ${PL[R.pickup][1]}.`);
+  const t=R.svc==='buy'?`buy-flow.html?ai=${st.sc==='charger'?R.opt:'panadol-'+R.opt}&drop=${PL[R.drop]&&R.drop!=='here'?R.drop:'makan'}&track=1`:`deliver-flow.html?ai=keys&pickup=${R.pickup==='work'?'work':'makan'}&track=1`;
+  add(`<a class="cta trk" href="${t}">Track your order</a>`,'chips');
+}
+async function onOther(t){clearChips();me(t);await think(900);bot(`In this prototype, try one of the examples. Anything you need bought becomes <b>Buy something</b>; anything you already have becomes <b>Deliver your stuff</b>.`);chips([['go','charger','iPhone 15 charger'],['go','keys','Send my keys'],['go','panadol','Panadol']])}
 function voice(){if(st.busy||comp.classList.contains('rec'))return;comp.classList.add('rec');setTimeout(()=>{comp.classList.remove('rec');start('charger')},CAP?0:2200)}
 function photo(){if(st.busy)return;start('charger','This charger, for my iPhone 15. From a store near ABC Achrafieh, budget $25.',true)}
 function send(){const t=inp.value.trim();if(!t||st.busy)return;inp.value='';sync();
+  if(st.wait&&st.wait.startsWith('addr:')){const f=st.wait.slice(5);st.wait=null;PL.custom=['📍',t.split(',')[0],t.split(',').slice(1).join(',').trim()||'Typed address'];st.R[f]='custom';clearChips();return done(t)}
+  if(st.wait==='item'){st.wait=null;st.R.item=t;st.R.cat='Package';clearChips();return done(t)}
   /(charger|iphone|cable|adapter)/i.test(t)?start('charger',t):/(key|send|deliver|bring .* to|drop)/i.test(t)?start('keys',t):/(panadol|pharmac|medicine)/i.test(t)?start('panadol',t):onOther(t)}
 function sync(){const has=!!inp.value.trim();document.querySelector('[data-a=send]').style.display=has?'flex':'none';document.querySelector('[data-a=voice]').style.display=has?'none':'flex'}
 inp.addEventListener('input',sync);inp.addEventListener('keydown',e=>{if(e.key==='Enter')send()});
-document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||st.busy)return;const a=b.dataset.a,v=b.dataset.v;
-  if(a==='go')start(v);else if(a==='opt')onOpt(v);else if(a==='drop')onDrop(v);else if(a==='voice')voice();else if(a==='photo')photo();else if(a==='send')send()});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||st.busy)return;if(b.closest('.req.old'))return;const a=b.dataset.a,v=b.dataset.v;
+  if(a==='svc')choose(v);else if(a==='go')start(v);else if(a==='opt')onOpt(v);else if(a==='edit')onEdit(v);
+  else if(a==='drop'||a==='pickup')setAddr(a,v);else if(a==='typeaddr')typeAddr(v);
+  else if(a==='opt2'){clearChips();st.R.opt=v;done(SC[st.sc].opts.find(o=>o[0]===v)[2])}
+  else if(a==='store'){clearChips();st.R.store=v;done(STORE[v][0]+'.')}
+  else if(a==='bud'){clearChips();const[p,l]=v.split('|');st.R.budget=+p;st.R.budgetL=l;done(b.textContent+'.')}
+  else if(a==='when'){clearChips();st.R.when=v;done(b.textContent+'.')}
+  else if(a==='itm'){clearChips();st.wait=null;const[i,c]=v.split('|');st.R.item=i;st.R.cat=c;done(b.textContent+'.')}
+  else if(a==='reedit'){clearChips();b.closest('.req').classList.add('old');card(false)}else if(a==='review')review();else if(a==='paym'){clearChips();chips(Object.keys(PAY).map(k=>['setpay',k,PAY[k]]))}
+  else if(a==='setpay'){clearChips();st.pay=v;b.closest('.chips');const pm=[...document.querySelectorAll('.req.auth:not(.old) .pm b')].pop();if(pm)pm.textContent=PAY[v];const ab=[...document.querySelectorAll('.req.auth:not(.old) [data-a=auth]')].pop();if(ab&&st.R.svc==='buy'&&v==='cash'){ab.textContent='Place request · pay at the door'}}
+  else if(a==='auth')auth(b);else if(a==='voice')voice();else if(a==='photo')photo();else if(a==='send')send()});
 const q=new URLSearchParams(location.search),CAP=!!q.get('cap');
 intro();
 (async function demo(sc){if(!sc||sc==='intro')return;
   if(sc==='listen'){comp.classList.add('rec');return}
-  const k=q.get('sc')||'charger';await start(k);if(sc==='clarify'&&k!=='keys')return;
-  if(k!=='keys')await onOpt(k==='charger'?'both':'extra1');setTimeout(()=>{chat.scrollTop=1e5},400);
+  const k=q.get('sc')||'charger';if(sc==='choose'){await choose(SC[k].svc);return}await choose(SC[k].svc);await start(k);if(sc==='clarify'&&k==='charger')return;
+  if(k==='charger')await onOpt('both');
+  if(sc==='edit'){await onEdit('drop');setTimeout(()=>{chat.scrollTop=1e5},400);return}
+  if(sc==='authorize'||sc==='placed'){await review();if(sc==='placed')await auth([...document.querySelectorAll('[data-a=auth]')].pop())}
+  setTimeout(()=>{chat.scrollTop=1e5},400);
 })(q.get('screen'));
 if(CAP)document.querySelectorAll('.in').forEach(x=>x.classList.remove('in'));
 </script>
