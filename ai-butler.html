@@ -148,7 +148,16 @@ body.cap{padding:0;display:block;min-height:0}body.cap .side{display:none}body.c
 @keyframes fLook{0%,100%{transform:translateX(-2px)}50%{transform:translateX(3px)}}
 .mojo[data-m=sleep] .blob{opacity:.6}
 @media (prefers-reduced-motion:reduce){.fsv *{animation:none!important}}
-</style>
+
+.mojo .face{inset:4px!important;border-width:2px!important}
+.mojo .face.fc2{perspective:260px}
+.fsv{transform-origin:48% 30%;animation:hTurn 9s ease-in-out infinite}
+.fsv>g{animation:fTurn 9s ease-in-out infinite;transform-box:view-box!important}
+@keyframes hTurn{0%,30%,100%{transform:rotateY(0) translateX(0)}42%,60%{transform:rotateY(24deg) translateX(-1.5%)}72%,80%{transform:rotateY(-10deg) translateX(.8%)}}
+@keyframes fTurn{0%,30%,100%{transform:translateX(0)}42%,60%{transform:translateX(-9px)}72%,80%{transform:translateX(4px)}}
+.aiRing,.av.aiRing{border-width:2px!important}
+@media (prefers-reduced-motion:reduce){.fsv,.fsv>g{animation:none!important}}
+.fsv>g:first-of-type{animation:none!important}</style>
 </head>
 <body>
 <div class="side"><b>Ask Butler (Phase 2 concept)</b>Type, talk or send a photo. Butler asks only what's missing, then hands you the normal review screen to check and authorize.</div>
