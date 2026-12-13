@@ -1170,7 +1170,20 @@ body.cap .jump{display:none}
 
 .actions:has(>a.ghost){gap:10px;padding-bottom:12px}.actions>a.ghost{padding:8px 10px 6px}
 .ainote{display:flex;gap:8px;align-items:flex-start;margin:0 15px 12px;padding:10px 12px;border-radius:14px;background:#e6f6f1;border:1px solid #bfe7dc;font-size:12px;line-height:16px;color:#2c3a36}.ainote b{color:#0b6b59}
-.slots{grid-template-columns:1fr!important;gap:6px!important}.slot{display:flex;align-items:center;justify-content:space-between;text-align:left!important;padding:13px 16px!important;font-size:14px!important}.slot.on::after{content:"";width:18px;height:18px;border-radius:50%;background:var(--teal) url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27white%27 stroke-width=%273.5%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27%3E%3Cpath d=%27M5 12l5 5L20 7%27/%3E%3C/svg%3E") center/12px no-repeat;flex:none}</style>
+.slots{grid-template-columns:1fr!important;gap:6px!important}.slot{display:flex;align-items:center;justify-content:space-between;text-align:left!important;padding:13px 16px!important;font-size:14px!important}.slot.on::after{content:"";width:18px;height:18px;border-radius:50%;background:var(--teal) url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27white%27 stroke-width=%273.5%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27%3E%3Cpath d=%27M5 12l5 5L20 7%27/%3E%3C/svg%3E") center/12px no-repeat;flex:none}.hw{list-style:none;margin:6px 0 4px;padding:0;display:flex;flex-direction:column}
+.hw li{position:relative;display:flex;gap:14px;padding:0 0 18px;animation:hwUp .45s cubic-bezier(.2,.8,.25,1) var(--d) both}
+.hw li:last-child{padding-bottom:4px}
+.hw li:not(:last-child)::after{content:"";position:absolute;left:21px;top:46px;bottom:4px;border-left:2px dotted #b9dfd3}
+.hwi{flex:none;width:44px;height:44px;border-radius:50%;background:#e3f6f0;color:var(--green);display:flex;align-items:center;justify-content:center}
+.hwi svg{width:22px;height:22px}
+.hw li.hw-o .hwi{background:#fff0e6;color:var(--orange)}
+.hw li>div{display:flex;flex-direction:column;gap:2px;padding-top:3px}
+.hw li>div>b{font-size:15.5px;line-height:20px;font-weight:700;color:var(--ink)}
+.hw li>div>span{font-size:13.5px;line-height:19px;color:var(--sub)}
+.hw li>div>span b{font-weight:600;color:var(--ink)}
+@keyframes hwUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.hw li{animation:none}}
+</style>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css">
@@ -1520,12 +1533,7 @@ function openInstr(){
 }
 function openHoldInfo(){
   openSheet(sheetHead('How the card hold works')+`<div class="sb">
-    <div class="tw3" style="margin:4px 0 6px;padding:12px 14px"><ol>
-      <li>We hold <b>your estimate + the delivery fee</b> on your card. It’s not a charge.</li>
-      <li>Your Butler buys at the real store price. Within your limit, <b>no action needed</b>.</li>
-      <li>If something costs more or is out of stock, <b>we ask you first</b>.</li>
-      <li>You’re charged the <b>actual receipt</b>. The rest is released after delivery.</li>
-    </ol></div></div><div class="sf"><button class="cta" data-a="close">Got it</button></div><div class="home-ind"></div>`);
+    <ol class="hw"><li style="--d:0.08s"><span class="hwi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="13" rx="2.5"/><path d="M3 10h18"/><path d="M7 15h3"/><circle cx="17" cy="15" r="1.6"/></svg></span><div><b>A hold, not a charge</b><span>We hold your <b>estimate + delivery fee</b>.</span></div></li><li style="--d:0.17s"><span class="hwi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8h12l-1 12H7L6 8z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/></svg></span><div><b>Your Butler shops</b><span>Store prices. Within your limit, <b>nothing to do</b>.</span></div></li><li class="hw-o" style="--d:0.26s"><span class="hwi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 0 1-11.6 7.1L4 20l1-4A8 8 0 1 1 20 12z"/><path d="M10 10a2 2 0 1 1 2.6 1.9c-.4.2-.6.5-.6 1V13"/><path d="M12 15.8v.1"/></svg></span><div><b>We ask you first</b><span>If something costs more or is <b>out of stock</b>.</span></div></li><li style="--d:0.35s"><span class="hwi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12v18l-2-1.4-2 1.4-2-1.4-2 1.4-2-1.4L6 21V3z"/><path d="M9 8h6M9 12h6M9 16h3"/></svg></span><div><b>You pay the receipt</b><span>The rest is <b>released after delivery</b>.</span></div></li></ol></div><div class="sf"><button class="cta" data-a="close">Got it</button></div><div class="home-ind"></div>`);
 }
 const DAYS=[{d:'Today',s:'Sat 12 Dec'},{d:'Tomorrow',s:'Sun 13 Dec'},{d:'Monday',s:'14 Dec'},{d:'Tuesday',s:'15 Dec'}];
 function slotsFor(i){const start=i===0?11:10,out=[];const f=h=>{const hh=h%12||12;return hh+':00'+(h<12?' AM':' PM')};for(let h=start;h<start+10;h++)out.push(f(h)+'–'+f(h+1));return out}
