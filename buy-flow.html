@@ -1170,7 +1170,7 @@ body.cap .jump{display:none}
 
 .actions:has(>a.ghost){gap:10px;padding-bottom:12px}.actions>a.ghost{padding:8px 10px 6px}
 .ainote{display:flex;gap:8px;align-items:flex-start;margin:0 15px 12px;padding:10px 12px;border-radius:14px;background:#e6f6f1;border:1px solid #bfe7dc;font-size:12px;line-height:16px;color:#2c3a36}.ainote b{color:#0b6b59}
-</style>
+.slots{grid-template-columns:1fr!important;gap:6px!important}.slot{display:flex;align-items:center;justify-content:space-between;text-align:left!important;padding:13px 16px!important;font-size:14px!important}.slot.on::after{content:"";width:18px;height:18px;border-radius:50%;background:var(--teal) url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27white%27 stroke-width=%273.5%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27%3E%3Cpath d=%27M5 12l5 5L20 7%27/%3E%3C/svg%3E") center/12px no-repeat;flex:none}</style>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css">
@@ -1396,7 +1396,7 @@ function step1(){
     <div class="itms">${rows}</div>
     ${ui.err.req?`<div class="errmsg" style="margin-top:-10px">Tell your Butler what to buy.</div>`:''}
     <button class="addit" data-a="additem">${ICON.plus}Add another item</button>
-    <div class="tipw"><b>Examples</b><div class="ex">${EXAMPLES.map((e,k)=>`<button data-a="ex" data-v="${k}"><i></i>${e.q} × ${esc(e.n)}</button>`).join('')}</div></div>
+    <div class="tipw"><b>Examples</b><div class="ex">${EXAMPLES.map((e,k)=>`<button data-a="ex" data-v="${k}"><i></i>${esc(e.n)}</button>`).join('')}</div></div>
   </div></div></div>`;
 }
 function step2(){
@@ -1528,14 +1528,14 @@ function openHoldInfo(){
     </ol></div></div><div class="sf"><button class="cta" data-a="close">Got it</button></div><div class="home-ind"></div>`);
 }
 const DAYS=[{d:'Today',s:'Sat 12 Dec'},{d:'Tomorrow',s:'Sun 13 Dec'},{d:'Monday',s:'14 Dec'},{d:'Tuesday',s:'15 Dec'}];
-function slotsFor(i){const start=i===0?11:9,out=[];for(let h=start;h<21;h++){for(const m of [0,30]){const f=(h,m)=>{const hh=h%12||12;return hh+':'+(m?'30':'00')+(h<12?' AM':' PM')};const e=m?[h+1,0]:[h,30];out.push(f(h,m)+'–'+f(e[0],e[1]))}}return out}
+function slotsFor(i){const start=i===0?11:10,out=[];const f=h=>{const hh=h%12||12;return hh+':00'+(h<12?' AM':' PM')};for(let h=start;h<start+10;h++)out.push(f(h)+'–'+f(h+1));return out}
 function openSched(){
   ui.schedDraft=ui.schedDraft||{day:S.slot?DAYS.findIndex(x=>x.d===S.slot.day):0,time:S.slot?.time||null};
   const dr=ui.schedDraft;
   openSheet(sheetHead('Schedule delivery')+`<div class="sb">
-    <p class="hint">Choose a 30-minute window for your items to arrive.</p>
+    <p class="hint">Choose a 1-hour window for your items to arrive.</p>
     <div class="days">${DAYS.map((x,i)=>`<button class="day ${dr.day===i?'on':''}" data-a="sday" data-v="${i}"><b>${x.d}</b><span>${x.s}</span></button>`).join('')}</div>
-    <div class="slots">${slotsFor(dr.day).map(t=>`<button class="slot ${dr.time===t?'on':''}" data-a="stime" data-v="${t}">${t.replace(/ (AM|PM)–/,'–')}</button>`).join('')}</div>
+    <div class="slots">${slotsFor(dr.day).map(t=>`<button class="slot ${dr.time===t?'on':''}" data-a="stime" data-v="${t}">${t.replace(/ (AM|PM)–(\d+:\d+) \1/,'–$2 $1')}</button>`).join('')}</div>
   </div><div class="sf"><button class="cta" data-a="savesched" ${dr.time?'':'style="opacity:.45"'}>${dr.time?`Schedule for ${DAYS[dr.day].d}, ${dr.time.split('–')[0]}`:'Choose a time'}</button></div><div class="home-ind"></div>`);
 }
 function refreshSched(){const sb=$('sheet').querySelector('.sb'),y=sb?.scrollTop||0;openSched();const nb=$('sheet').querySelector('.sb');if(nb)nb.scrollTop=y}
@@ -2027,7 +2027,7 @@ document.addEventListener('click',e=>{
     case 'qty':{const [i,d]=v.split(':').map(Number);S.items[i].qty=Math.max(1,Math.min(20,S.items[i].qty+d));render(true);break}
     case 'additem':{S.items.push({name:'',qty:1,photo:false});render(true);const ins=document.querySelectorAll('.itm-in');ins[ins.length-1].focus();break}
     case 'rmitem':S.items.splice(+v,1);render(true);break;
-    case 'ex':{const e=EXAMPLES[+v];let it=S.items.find(x=>!x.name.trim());if(!it){it={name:'',qty:1,photo:false};S.items.push(it)}it.name=e.n;it.qty=e.q;delete ui.err.req;render(true);break}
+    case 'ex':{const e=EXAMPLES[+v];let it=S.items.find(x=>!x.name.trim());if(!it){it={name:'',qty:1,photo:false};S.items.push(it)}it.name=e.n;delete ui.err.req;render(true);break}
     case 'storesheet':openStores();break;
     case 'pickstore':S.store=v;delete ui.err.store;closeSheet();render(true);break;
     case 'customstore':{const n=ui.storeQ.trim();const id='c'+Date.now();STORES.push({id,name:n,line:'Your Butler will find the nearest branch',kind:'',ic:'store',ll:[33.8921,35.5011]});S.store=id;delete ui.err.store;closeSheet();render(true);break}
