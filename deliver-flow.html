@@ -878,7 +878,26 @@ body.cap .jump{display:none}
 <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css">
 <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
 <script src="https://unpkg.com/@maplibre/maplibre-gl-leaflet@0.0.22/leaflet-maplibre-gl.js"></script>
-</head>
+<style id="kgcss">
+.kgq{display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;margin-left:5px;border:1.6px solid #f76a10;border-radius:50%;background:transparent;color:#f76a10;font:800 10px/1 inherit;font-family:inherit;vertical-align:-3px;cursor:pointer;padding:0;pointer-events:auto;position:relative;z-index:2;box-sizing:border-box}
+.kgo{position:absolute;inset:0;z-index:99999;background:rgba(10,30,26,.38);display:flex;align-items:flex-end;opacity:0;transition:opacity .25s;border-radius:inherit;overflow:hidden}
+.kgo.on{opacity:1}
+.kgc{width:100%;background:#fff;border-radius:26px 26px 0 0;padding:12px 22px 30px;transform:translateY(100%);transition:transform .38s cubic-bezier(.2,.9,.25,1);text-align:center}
+.kgo.on .kgc{transform:none}
+.kgc .gb{width:38px;height:5px;border-radius:3px;background:#dfe5e7;margin:0 auto 14px}
+.kgc .kk{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#f76a10;margin-bottom:4px}
+.kgc h3{margin:0;font-size:22px;line-height:28px;font-weight:800;color:#0f1f1b}
+.kgc h3 em{font-style:normal;color:#00866f}
+.kgb{display:flex;justify-content:center;align-items:flex-end;gap:5px;margin:16px 0 6px}
+.kgb svg{width:38px;height:auto;opacity:0;transform:translateY(14px)}
+.kgo.on .kgb svg{animation:kgUp .45s cubic-bezier(.2,.9,.3,1.3) forwards}
+@keyframes kgUp{to{opacity:1;transform:none}}
+.kgeq{display:flex;align-items:center;justify-content:center;gap:10px;margin:10px 0 4px;font-size:13px;color:#46525d}
+.kgeq b{background:#e3f8f3;color:#00664f;border-radius:999px;padding:5px 11px;font-size:13px}
+.kgeq i{font-style:normal;font-weight:800;color:#f76a10;font-size:16px}
+.kgc p{margin:8px 0 18px;font-size:13px;line-height:18px;color:#5b6770}
+.kgc button.ok{width:100%;height:50px;border:0;border-radius:999px;background:#f76a10;color:#fff;font:700 16px inherit;font-family:inherit;cursor:pointer}
+</style></head>
 <body><script>window.BH_HOME=(window.self!==window.top)?'butler-home.html?nointro&only=deliver':'butler-home.html';if(window.self!==window.top){document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[href]');if(!a)return;var h=a.getAttribute('href');if(/^butler-home\.html(\?|$|#)/.test(h)&&!/only=/.test(h)){a.setAttribute('href',window.BH_HOME)}},true)}</script>
 <div class="side"><b>Butler · Deliver your stuff</b>Hi-fi flow built from the Figma direction (Page 3). Everything you can tap works:
 <ul>
@@ -1015,7 +1034,7 @@ function step2(){
       </div>
       <div class="tipw"><b>Good to know</b>
         <div class="tr"><img src="toters-ref/bh2/mappin-soft.svg" width="26" height="20" alt=""><span>Pick-up and drop-off in the same city</span></div>
-        <div class="tr"><img src="toters-ref/bh2/scooter-soft.svg" width="26" height="20" alt=""><span>Fits on a scooter, up to 10 kg</span></div>
+        <div class="tr"><img src="toters-ref/bh2/scooter-soft.svg" width="26" height="20" alt=""><span>Fits on a scooter, up to 10 kg<button class="kgq" type="button" aria-label="How heavy is 10 kg?">?</button></span></div>
         <div class="tr"><img src="toters-ref/bh2/delivered-soft.svg" width="26" height="20" alt=""><span>Packed and sealed, nothing fragile</span></div>
       </div>
     </div>
@@ -1592,5 +1611,16 @@ if(q.get('ai')&&q.get('track')){S.step=3;render();startTrack({step:'finding'})}
 if(q.get('y'))setTimeout(()=>$('scroll').scrollTop=+q.get('y'),50);
 </script>
 <script>(()=>{const f=document.querySelector('.foot'),b=document.getElementById('body');if(!f||!b)return;const set=()=>b.style.setProperty('--fh',f.offsetHeight+'px');new ResizeObserver(set).observe(f);set()})()</script>
-<script>(function(){if(window.self===window.top)return;var K=['ArrowLeft','ArrowRight','PageUp','PageDown','Escape'];addEventListener('keydown',function(e){if(K.indexOf(e.key)<0||e.metaKey||e.ctrlKey||e.altKey)return;var t=e.target,tg=(t&&t.tagName)||'';if(/INPUT|TEXTAREA|SELECT/.test(tg)||(t&&t.isContentEditable))return;e.preventDefault();try{parent.postMessage({deckKey:e.key},'*')}catch(_){}},true)})();</script><script>(function(){const DW={finding:4000,assigned:5500,picked:5000,shopping:7000,driving:6500};const _g=goStep;goStep=function(step,instant){clearTimeout(SIM.auto);_g(step,instant);if(!DW[step]||/[?&]cap=1/.test(location.search))return;const fire=()=>{const tr=document.getElementById('track');if(!tr||!tr.classList.contains('on')||SIM.step!==step)return;if(document.querySelector('.sheet.on')||document.querySelector('#ap.on')){SIM.auto=setTimeout(fire,1500);return}goStep(STEPS[STEPS.indexOf(step)+1])};SIM.auto=setTimeout(fire,DW[step])}})();</script></body>
+<script>(function(){if(window.self===window.top)return;var K=['ArrowLeft','ArrowRight','PageUp','PageDown','Escape'];addEventListener('keydown',function(e){if(K.indexOf(e.key)<0||e.metaKey||e.ctrlKey||e.altKey)return;var t=e.target,tg=(t&&t.tagName)||'';if(/INPUT|TEXTAREA|SELECT/.test(tg)||(t&&t.isContentEditable))return;e.preventDefault();try{parent.postMessage({deckKey:e.key},'*')}catch(_){}},true)})();</script><script>(function(){const DW={finding:4000,assigned:5500,picked:5000,shopping:7000,driving:6500};const _g=goStep;goStep=function(step,instant){clearTimeout(SIM.auto);_g(step,instant);if(!DW[step]||/[?&]cap=1/.test(location.search))return;const fire=()=>{const tr=document.getElementById('track');if(!tr||!tr.classList.contains('on')||SIM.step!==step)return;if(document.querySelector('.sheet.on')||document.querySelector('#ap.on')){SIM.auto=setTimeout(fire,1500);return}goStep(STEPS[STEPS.indexOf(step)+1])};SIM.auto=setTimeout(fire,DW[step])}})();</script><script id="kgjs">
+(function(){
+const B=`<svg viewBox="0 0 40 104" xmlns="http://www.w3.org/2000/svg"><rect x="14" y="1" width="12" height="8" rx="2" fill="#1f7ae0"/><rect x="13" y="8" width="14" height="4" rx="1.5" fill="#1665c1"/><path d="M14 12h12c0 6 9 9 9 20v64a7 7 0 0 1-7 7H12a7 7 0 0 1-7-7V32c0-11 9-14 9-20z" fill="#d9f0ff" stroke="#8cc8f2" stroke-width="1.5"/><path d="M6.5 46h27v40h-27z" fill="#bfe4fb"/><rect x="6" y="54" width="28" height="20" fill="#00866f"/><text x="20" y="67.5" font-size="8" font-weight="800" fill="#fff" text-anchor="middle" font-family="Arial,sans-serif">1.5L</text><path d="M10 34c0-6 3-9 5-12" stroke="#fff" stroke-width="2.5" stroke-linecap="round" fill="none" opacity=".8"/></svg>`;
+window.kgOpen=function(e){e&&(e.preventDefault(),e.stopPropagation());const ph=document.querySelector('.phone')||document.body;if(ph.querySelector('.kgo'))return;
+const o=document.createElement('div');o.className='kgo';
+o.innerHTML=`<div class="kgc"><div class="gb"></div><span class="kk">How heavy is 10 kg?</span><h3>About <em>6 big water bottles</em></h3><div class="kgb">${Array.from({length:6},(_,i)=>B.replace('<svg ',`<svg style="animation-delay:${.12+i*.08}s" `)).join('')}</div><div class="kgeq"><b>6 × 1.5 L</b><i>≈</i><b>10 kg</b></div><p>If it fits in one bag and you can carry it, your Butler can take it on the scooter.</p><button class="ok">Got it</button></div>`;
+const close=ev=>{ev.stopPropagation();o.classList.remove('on');setTimeout(()=>o.remove(),300)};
+o.addEventListener('click',ev=>{if(ev.target===o||ev.target.classList.contains('ok'))close(ev);else ev.stopPropagation()});
+ph.appendChild(o);o.offsetHeight;setTimeout(()=>o.classList.add('on'),20);};
+document.addEventListener('click',e=>{const q=e.target.closest&&e.target.closest('.kgq');if(q)kgOpen(e)},true);
+})();
+</script></body>
 </html>
