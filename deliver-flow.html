@@ -1517,7 +1517,7 @@ function openCall(){const c=$('call');let s=0;
 /* ---------- events ---------- */
 let toastT;
 function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),1800)}
-$('back').onclick=()=>{if(S.step>1)go(S.step-1);else location.href=(window.BH_HOME||'butler-home.html')};
+$('back').onclick=()=>{if(S.step>1)go(S.step-1);else location.href=fr(window.BH_HOME||'butler-home.html')};
 $('scrim').onclick=closeSheet;
 document.addEventListener('click',e=>{
   const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,v=b.dataset.v;
@@ -1535,7 +1535,7 @@ document.addEventListener('click',e=>{
     case 'locate':centerOn(ME,true);break;
     case 'pksave':PK.saveAs=v;{const keep={b:$('pk-bld')?.value,w:$('pk-who')?.value,p:$('pk-ph')?.value};pickerCard();$('pk-bld').value=keep.b||'';$('pk-who').value=keep.w||'You';$('pk-ph').value=keep.p||'';if(v==='Other')$('pk-name').focus()}break;
     case 'pkdone':pickerSave();break;
-    case 'tclose':$('track').classList.remove('on');$('track').innerHTML='';cancelAnimationFrame(SIM.raf);location.href=(window.BH_HOME||'butler-home.html');break;
+    case 'tclose':$('track').classList.remove('on');$('track').innerHTML='';cancelAnimationFrame(SIM.raf);location.href=fr(window.BH_HOME||'butler-home.html');break;
     case 'tstep':goStep(v);break;
     case 'tnext':goStep(STEPS[STEPS.indexOf(SIM.step)+1]);break;
     case 'chat':openChat();break;
@@ -1622,5 +1622,5 @@ o.addEventListener('click',ev=>{if(ev.target===o||ev.target.classList.contains('
 ph.appendChild(o);o.offsetHeight;setTimeout(()=>o.classList.add('on'),20);};
 document.addEventListener('click',e=>{const q=e.target.closest&&e.target.closest('.kgq');if(q)kgOpen(e)},true);
 })();
-</script></body>
+</script><script id="freshnav">window.fr=function(u){return u+(u.indexOf("?")<0?"?":"&")+"r="+Date.now()};document.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest("a[href]");if(!a)return;var h=a.getAttribute("href");if(!/^[\w.-]+\.html(\?|#|$)/.test(h)||/[?&]r=/.test(h))return;a.setAttribute("href",fr(h.replace(/[?&]r=\d+/,"")))},true)</script></body>
 </html>
