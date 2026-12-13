@@ -290,7 +290,7 @@ function intro(){
 <g class="f m-flat"><path d="M301 193Q311 190 321 192" fill="none" stroke="#8a2c16" stroke-width="3" stroke-linecap="round"/></g>
 </g></svg></div></div><h2>What do you <em>need?</em></h2><p>Tell me in your own words, by voice or with a photo. I’ll take care of the details.</p><span class="concept">Concept prototype · not a fully working chat</span>`,'hi');
   add(`<button class="pick" data-a="svc" data-v="buy"><span class="pk"><img src="toters-ref/bh2/bag.svg" alt=""></span><span><b>Buy something</b><small>We buy it for you and bring it over</small></span><span class="go"><img src="toters-ref/bh2/arrow.svg" alt=""></span></button><button class="pick" data-a="svc" data-v="deliver"><span class="pk"><img src="toters-ref/bh2/parcel.svg" alt=""></span><span><b>Deliver your stuff</b><small>You already have it, we send it</small></span><span class="go"><img src="toters-ref/bh2/arrow.svg" alt=""></span></button>`,'sugg picks');
-  add(`Or just type below. Prefer the usual way? <a href="deliver-flow.html" data-m>Deliver</a> · <a href="buy-flow.html" data-m>Buy</a>`,'manual');
+  add(`Or just type below. Prefer the usual way? <a href="deliver-flow.html" data-m>Deliver</a> · <a href="buy-flow.html?v=hw1" data-m>Buy</a>`,'manual');
 }
 const EX={buy:[['🔌','iPhone 15 charger from a store near ABC Achrafieh, $25 budget'],['💊','Panadol Extra from the pharmacy']],deliver:[['💻','Bring my laptop from Work'],['🔑','Send my keys to Lara’s place']]};
 async function choose(v){clearChips();st.chosen=v;me(SVC[v].n+'.');await think(800);st.stage='idle';
@@ -359,7 +359,7 @@ async function onEdit(v){clearChips();const R=st.R;await think(500);st.edit=true
   if(v==='budget'){st.wait='budget';st.edit=true;return bot('What’s your budget for the items?'),chips([['bud','25','$25'],['bud','50','$50'],['bud','100','$100']])}
   if(v==='when')return bot('When should we send it?'),chips([['when','Now','Now'],['when','Today · 6:00–6:30 PM','Later today'],['when','Tomorrow · 9:00–9:30 AM','Tomorrow morning']]);
 }
-function buyUrl(R){const its=encodeURIComponent(R.items.map(i=>i.qty+'~'+i.name).join('|'));return `buy-flow.html?ai=gen&items=${its}&store=${R.store==='anyph'?'any':R.store}&drop=${idFor(R.drop)}&est=${R.budget.v}`}
+function buyUrl(R){const its=encodeURIComponent(R.items.map(i=>i.qty+'~'+i.name).join('|'));return `buy-flow.html?v=hw1&ai=gen&items=${its}&store=${R.store==='anyph'?'any':R.store}&drop=${idFor(R.drop)}&est=${R.budget.v}`}
 async function review(){clearChips();chat.querySelectorAll('.req').forEach(x=>x.classList.add('old'));const R=st.R;await think(700);
   const f=fee();bot(R.svc==='buy'?'Last check before your Butler starts.':'Last check before we send a driver.');
   const lines=R.svc==='buy'?`<div class="al"><span>Items, up to</span><b>${fmt(R.budget.v)}</b></div><div class="al"><span>Delivery fee</span><b>${fmt(f)}</b></div><div class="al tot"><span>Hold on your card</span><b>${fmt(R.budget.v+f)}</b></div><p class="ah">Held, not charged. You pay the receipt total plus the fee. If the price is higher, your Butler asks first.</p>`
@@ -373,7 +373,7 @@ async function auth(btn){if(st.busy)return;st.busy=true;btn.classList.add('loadi
   const R=st.R;await think(600);
   bot(R.svc==='buy'?`✅ <b>Request placed.</b> Order #BT-48213. Your Butler is heading to ${STORE[R.store][0].toLowerCase().startsWith('nearest')?'the nearest store':STORE[R.store][0]}. I’ll ask you before any price change.`:`✅ <b>Order placed.</b> A driver is on the way to ${PL[R.pickup][1]}.`);
   const its=encodeURIComponent(R.items.map(i=>i.qty+'~'+i.name).join('|'));
-  const t=R.svc==='buy'?`buy-flow.html?ai=gen&items=${its}&store=${R.store==='anyph'?'any':R.store}&drop=${idFor(R.drop)}&est=${R.budget.v}&track=1`:`deliver-flow.html?ai=gen&items=${its}&pickup=${idFor(R.pickup)}&drop=${idFor(R.drop)}&track=1`;
+  const t=R.svc==='buy'?`buy-flow.html?v=hw1&ai=gen&items=${its}&store=${R.store==='anyph'?'any':R.store}&drop=${idFor(R.drop)}&est=${R.budget.v}&track=1`:`deliver-flow.html?ai=gen&items=${its}&pickup=${idFor(R.pickup)}&drop=${idFor(R.drop)}&track=1`;
   add(`<a class="cta trk" href="${t}">Track your order</a>`,'chips');
 }
 function voice(){if(st.busy||comp.classList.contains('rec'))return;comp.classList.add('rec');setTimeout(()=>{comp.classList.remove('rec');hear(st.chosen==='deliver'?'Bring my laptop from Work':ASK)},CAP?0:2200)}
